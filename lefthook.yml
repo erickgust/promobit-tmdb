@@ -1,0 +1,9 @@
+pre-commit:
+  piped: true
+  commands:
+    lint:
+      glob: "*.{ts,tsx}"
+      run: bunx eslint --fix {staged_files}
+      stage_fixed: true
+    types:
+      run: bun run type-check

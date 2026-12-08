@@ -9,7 +9,7 @@ A React single-page app that lets you browse TMDB movies. You can filter popular
 - Zod validates every API response
 - Tailwind CSS 3 is the only styling; there are no CSS modules or CSS-in-JS
 - SVGs are imported as components through `vite-plugin-svgr` v2: `import { ReactComponent as Icon } from '@/assets/icons/x.svg'`
-- Package manager: **bun** (`bun.lockb`). Don't use npm or yarn.
+- Package manager: **bun** (`bun.lock`). Don't use npm or yarn.
 
 ## Commands
 
@@ -22,7 +22,7 @@ bun run type-check   # tsc --noEmit
 bun run build        # tsc && vite build -> dist/
 ```
 
-There is no test suite. Treat a change as done when `bun run lint`, `bun run type-check` and `bun run build` all pass. A Husky pre-commit hook runs `lint:fix` and `type-check`.
+There is no test suite. Treat a change as done when `bun run lint`, `bun run type-check` and `bun run build` all pass. A lefthook pre-commit hook (`lefthook.yml`) lints and fixes the staged files, then type-checks the project.
 
 ## Environment
 
