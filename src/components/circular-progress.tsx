@@ -10,8 +10,8 @@ export function CircularProgress({ size, percent }: CircularProgressProps) {
   const offset = circumference - (percent / 100) * circumference;
 
   return (
-    <div className="relative inline-flex items-center justify-center overflow-hidden rounded-full w-fit">
-      <svg width={size} height={size} className="transform -rotate-90">
+    <div className="relative inline-flex w-fit items-center justify-center overflow-hidden rounded-full">
+      <svg width={size} height={size} className="-rotate-90 transform">
         <circle
           strokeWidth={strokeWidth}
           className="text-[#ffffff19]"
@@ -34,7 +34,7 @@ export function CircularProgress({ size, percent }: CircularProgressProps) {
           strokeDashoffset={offset}
         />
       </svg>
-      <span className="absolute text-base text-green-500 font-bold">{percent}%</span>
+      <span className="absolute text-base font-bold text-green-500">{percent}%</span>
     </div>
   );
 }

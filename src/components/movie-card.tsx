@@ -27,10 +27,10 @@ export function MovieCard({ title, date, poster, id }: MovieCardProps) {
           <img
             src={poster}
             alt={title}
-            className="object-cover object-center rounded h-58 sm:h-66"
+            className="h-58 rounded-sm object-cover object-center sm:h-66"
           />
         ) : (
-          <div className="h-58 sm:h-66 bg-gray-100 flex items-center justify-center rounded">
+          <div className="flex h-58 items-center justify-center rounded-sm bg-gray-100 sm:h-66">
             <DefaultImage className="w-24 sm:w-28" aria-label="No poster available" />
           </div>
         )}
@@ -38,7 +38,7 @@ export function MovieCard({ title, date, poster, id }: MovieCardProps) {
         <div className="mt-2 flex flex-col">
           <strong className="text-sm sm:text-base">{title}</strong>
 
-          <span className="text-xs sm:text-sm text-gray-500 uppercase font-bold">
+          <span className="text-xs font-bold text-gray-500 uppercase sm:text-sm">
             {formatDate(date)}
           </span>
         </div>

@@ -7,7 +7,7 @@ A React single-page app that lets you browse TMDB movies. You can filter popular
 - React 18 + TypeScript (strict), built with Vite 4
 - React Router 6 (`createBrowserRouter`) and TanStack Query 4
 - Zod validates every API response
-- Tailwind CSS 3 is the only styling; there are no CSS modules or CSS-in-JS
+- Tailwind CSS 4 is the only styling; there are no CSS modules or CSS-in-JS. Config is CSS-first in `src/index.css` (no `tailwind.config`); the default spacing scale covers sizes like `w-39`. oxfmt sorts class names.
 - SVGs are imported as components through `vite-plugin-svgr` v2: `import { ReactComponent as Icon } from '@/assets/icons/x.svg'`
 - Package manager: **bun** (`bun.lock`). Don't use npm or yarn.
 

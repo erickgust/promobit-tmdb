@@ -30,7 +30,7 @@ type ListItemProps = {
 
 function ListItem({ children }: ListItemProps) {
   return (
-    <li className="before:hidden sm:before:block before:absolute before:w-1 before:h-1 before:rounded-full before:bg-white relative before:top-1/2 before:-translate-y-1/2 before:left-2 sm:pl-5">
+    <li className="relative before:absolute before:top-1/2 before:left-2 before:hidden before:h-1 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-white sm:pl-5 sm:before:block">
       {children}
     </li>
   );
@@ -46,23 +46,23 @@ function ActorProfile(props: ActorProfileProps) {
   const isImageNull = props.image.includes("null");
 
   return (
-    <article className="p-2 rounded-md inline-block overflow-hidden w-48 shadow-md first:ml-0 mx-2">
+    <article className="mx-2 inline-block w-48 overflow-hidden rounded-md p-2 shadow-md first:ml-0">
       {!isImageNull ? (
         <img
           src={props.image}
           alt={props.name}
-          className="object-center object-cover rounded-md"
+          className="rounded-md object-cover object-center"
           loading="lazy"
         />
       ) : (
-        <div className="bg-gray-100 flex justify-center items-center rounded-md h-66">
+        <div className="flex h-66 items-center justify-center rounded-md bg-gray-100">
           <DefaultImage className="w-24" aria-label="No actor image available" />
         </div>
       )}
 
       <div className="mt-4">
         <strong className="text-lg">{props.name}</strong>
-        <p className="text-base pt-1 text-ellipsis overflow-hidden">{props.character}</p>
+        <p className="overflow-hidden pt-1 text-base text-ellipsis">{props.character}</p>
       </div>
     </article>
   );
@@ -170,7 +170,7 @@ export function MovieDetails() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-[calc(100vh-51px)]">
+      <div className="flex h-[calc(100vh-51px)] items-center justify-center">
         <Spinner />
       </div>
     );
@@ -178,7 +178,7 @@ export function MovieDetails() {
 
   if (isError) {
     return (
-      <div className="flex flex-col justify-center items-center h-[calc(100vh-51px)]">
+      <div className="flex h-[calc(100vh-51px)] flex-col items-center justify-center">
         <h1 className="font-bold">Ocorreu um erro!</h1>
         <Link to="/" className="text-blue-500 hover:underline">
           Voltar para a página inicial
@@ -193,20 +193,20 @@ export function MovieDetails() {
 
   return (
     <main>
-      <header className="bg-[#2e1065] text-white p-4 py-16 sm:max-h-[36rem]">
-        <div className="w-full max-w-7xl mx-auto sm:flex items-start gap-8">
+      <header className="bg-[#2e1065] p-4 py-16 text-white sm:max-h-144">
+        <div className="mx-auto w-full max-w-7xl items-start gap-8 sm:flex">
           <img
             src={`https://image.tmdb.org/t/p/w600_and_h900_bestv2${movieData.posterPath}`}
             alt="Poster"
-            className="object-cover object-center rounded-lg w-44 sm:w-96 max-w-sm drop-shadow-md mx-auto my-9 sm:my-0"
+            className="mx-auto my-9 w-44 max-w-sm rounded-lg object-cover object-center drop-shadow-md sm:my-0 sm:w-96"
           />
 
           <div className="w-full">
-            <h1 className="text-3xl font-bold mb-2">{movieData.title}</h1>
+            <h1 className="mb-2 text-3xl font-bold">{movieData.title}</h1>
 
             <div>
-              <ul className="flex text-base font-normal flex-col sm:flex-row gap-2 sm:gap-0 flex-wrap">
-                <li className="border p-1 h-min w-min whitespace-nowrap rounded text-gray-400 border-gray-400 leading-none flex items-center">
+              <ul className="flex flex-col flex-wrap gap-2 text-base font-normal sm:flex-row sm:gap-0">
+                <li className="flex h-min w-min items-center rounded-sm border border-gray-400 p-1 leading-none whitespace-nowrap text-gray-400">
                   {movieData.ageRestriction || "G"}
                 </li>
 
@@ -219,18 +219,18 @@ export function MovieDetails() {
                 <ListItem>{movieData.duration}</ListItem>
               </ul>
 
-              <div className="flex items-center justify-start gap-1 w-60 my-8">
+              <div className="my-8 flex w-60 items-center justify-start gap-1">
                 <CircularProgress size={75} percent={movieData.userRating ?? 0} />
                 <span className="inline-block text-base">Avaliação dos usuários</span>
               </div>
 
               <div>
-                {!!movieData.overview && <h2 className="text-xl font-bold mb-4">Sinopse</h2>}
+                {!!movieData.overview && <h2 className="mb-4 text-xl font-bold">Sinopse</h2>}
 
                 <p className="text-base">{movieData.overview}</p>
               </div>
 
-              <div className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(100px,1fr))] mt-8">
+              <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-6">
                 {topCrewMembers?.map((crewMember) => (
                   <CrewInfo
                     key={crewMember.id + crewMember.job}
@@ -244,9 +244,9 @@ export function MovieDetails() {
         </div>
       </header>
 
-      <div className="mt-11 sm:mt-20 max-w-7xl mx-auto px-4">
+      <div className="mx-auto mt-11 max-w-7xl px-4 sm:mt-20">
         <section>
-          <h2 className="font-bold text-2xl mb-4 sm:mb-6">Elenco</h2>
+          <h2 className="mb-4 text-2xl font-bold sm:mb-6">Elenco</h2>
 
           <div className="overflow-x-auto whitespace-nowrap">
             {topCast.map((actor) => (
@@ -262,14 +262,14 @@ export function MovieDetails() {
 
         {!!movieData.trailer && (
           <section className="mt-12 sm:mt-16">
-            <h2 className="font-bold text-2xl mb-4 sm:mb-6">Trailer</h2>
+            <h2 className="mb-4 text-2xl font-bold sm:mb-6">Trailer</h2>
 
-            <div className="aspect-video mt-4 max-w-5xl">
+            <div className="mt-4 aspect-video max-w-5xl">
               <iframe
                 src={`https://www.youtube.com/embed/${movieData.trailer.key}`}
                 title="YouTube video player"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                className="w-full h-full"
+                className="h-full w-full"
               />
             </div>
           </section>
@@ -277,9 +277,9 @@ export function MovieDetails() {
 
         {hasRecommendations && (
           <section className="mt-12 sm:mt-16">
-            <h2 className="font-bold text-2xl mb-4 sm:mb-6">Recomendações</h2>
+            <h2 className="mb-4 text-2xl font-bold sm:mb-6">Recomendações</h2>
 
-            <div className="flex gap-4 sm:gap-8 flex-wrap">
+            <div className="flex flex-wrap gap-4 sm:gap-8">
               {movieData.recommendations.map((recommendation) => (
                 <MovieCard
                   key={recommendation.id}

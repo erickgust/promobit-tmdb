@@ -6,7 +6,7 @@ export function Header() {
     <header>
       <Link
         to="/"
-        className="flex justify-center items-center bg-indigo-500 py-4 sm:pl-28 sm:justify-start"
+        className="flex items-center justify-center bg-indigo-500 py-4 sm:justify-start sm:pl-28"
       >
         <img src={logo} alt="Logo" />
       </Link>

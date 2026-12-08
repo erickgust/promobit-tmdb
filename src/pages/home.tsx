@@ -54,13 +54,13 @@ export function Home() {
       />
 
       {isLoading && (
-        <div className="flex justify-center items-center mt-10">
+        <div className="mt-10 flex items-center justify-center">
           <Spinner />
         </div>
       )}
 
       {hasMovies && (
-        <section className="mx-auto max-w-7xl px-4 py-8 flex justify-center gap-4 sm:gap-8 flex-wrap">
+        <section className="mx-auto flex max-w-7xl flex-wrap justify-center gap-4 px-4 py-8 sm:gap-8">
           {movies.map((movie) => (
             <MovieCard
               key={movie.title}

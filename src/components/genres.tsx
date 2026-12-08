@@ -9,16 +9,16 @@ type GenresProps = {
 
 export function Genres({ genres, selectedGenres, onSelectedGenre }: GenresProps) {
   return (
-    <header className="bg-[#2e1065] text-white sm:text-center px-4 py-10">
-      <div className="max-w-6xl mx-auto font-bold">
+    <header className="bg-[#2e1065] px-4 py-10 text-white sm:text-center">
+      <div className="mx-auto max-w-6xl font-bold">
         <h1 className="text-2xl sm:text-5xl">
           Milhões de filmes, séries e pessoas para descobrir. Explore já.
         </h1>
 
         <nav className="mt-9">
-          <strong className="text-sm mb-2 inline-block uppercase">Filtre por:</strong>
+          <strong className="mb-2 inline-block text-sm uppercase">Filtre por:</strong>
 
-          <ul className="flex gap-3 flex-wrap sm:justify-center">
+          <ul className="flex flex-wrap gap-3 sm:justify-center">
             {genres.map((genre) => (
               <GenreItem
                 key={genre.id}

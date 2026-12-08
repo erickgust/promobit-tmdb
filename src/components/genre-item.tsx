@@ -18,11 +18,11 @@ export function GenreItem({ genreName, isSelected, onSelectedGenre }: GenreItemP
       />
       <label
         htmlFor={genreName}
-        className="inline-flex items-center justify-center text-neutral-700 peer-checked:text-white py-2 cursor-pointer px-4 bg-white rounded peer-checked:bg-yellow-600"
+        className="inline-flex cursor-pointer items-center justify-center rounded-sm bg-white px-4 py-2 text-neutral-700 peer-checked:bg-yellow-600 peer-checked:text-white"
       >
         {genreName}
         {isSelected && (
-          <CloseIcon className="w-5 h-5 inline-block ml-2" aria-label="Remove genre" />
+          <CloseIcon className="ml-2 inline-block h-5 w-5" aria-label="Remove genre" />
         )}
       </label>
     </li>
