@@ -155,9 +155,7 @@ function movieQueryOptions(movieId: string) {
 export const Route = createFileRoute("/$movieId")({
   loader: ({ context: { queryClient }, params }) =>
     queryClient.ensureQueryData(movieQueryOptions(params.movieId)),
-  head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.title} - TMDB` }],
-  }),
+  head: ({ loaderData }) => (loaderData ? { meta: [{ title: `${loaderData.title} - TMDB` }] } : {}),
   component: MovieDetails,
   pendingComponent: MovieDetailsPending,
   errorComponent: ErrorScreen,
