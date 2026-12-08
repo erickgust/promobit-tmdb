@@ -60,7 +60,7 @@ function Home() {
       setSelectedGenres(filteredGenres);
     } else {
       setSelectedGenres((prevState) => {
-        return [...prevState, id].sort();
+        return [...prevState, id].sort((a, b) => a - b);
       });
     }
   }
