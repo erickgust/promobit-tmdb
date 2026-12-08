@@ -1,9 +1,13 @@
 pre-commit:
   piped: true
   commands:
+    format:
+      glob: "*.{js,ts,tsx,json,jsonc,css,md,yml,yaml}"
+      run: bunx oxfmt {staged_files}
+      stage_fixed: true
     lint:
-      glob: "*.{ts,tsx}"
-      run: bunx eslint --fix {staged_files}
+      glob: "*.{js,ts,tsx}"
+      run: bunx oxlint --fix {staged_files}
       stage_fixed: true
     types:
       run: bun run type-check

@@ -16,13 +16,15 @@ A React single-page app that lets you browse TMDB movies. You can filter popular
 ```sh
 bun install
 bun run dev          # Vite dev server
-bun run lint         # ESLint (standard + react + tanstack query)
+bun run lint         # oxlint (react, import, tanstack query exhaustive-deps)
 bun run lint:fix
+bun run format       # oxfmt, writes changes
+bun run format:check
 bun run type-check   # tsc --noEmit
 bun run build        # tsc && vite build -> dist/
 ```
 
-There is no test suite. Treat a change as done when `bun run lint`, `bun run type-check` and `bun run build` all pass. A lefthook pre-commit hook (`lefthook.yml`) lints and fixes the staged files, then type-checks the project.
+There is no test suite. Treat a change as done when `bun run format:check`, `bun run lint`, `bun run type-check` and `bun run build` all pass. A lefthook pre-commit hook (`lefthook.yml`) formats and lints the staged files (re-staging fixes), then type-checks the project.
 
 ## Environment
 
@@ -52,10 +54,8 @@ public/_redirects       Netlify SPA fallback (deploy target is Netlify)
 
 ## Code style
 
-ESLint (`standard`) enforces most of this:
+oxfmt owns formatting with its defaults (semicolons, double quotes, trailing commas); don't format by hand, run `bun run format`. Configs: `.oxfmtrc.json`, `.oxlintrc.json`.
 
-- No semicolons, 2-space indent, single quotes (JSX attributes too), trailing commas on multiline
-- A space before function parens: `function Home () {}`
 - File names in kebab-case, components in PascalCase
 - Named exports only (`export function X`); no default exports
 - Import with the `@/` alias (`@/components/...`), not long relative paths
