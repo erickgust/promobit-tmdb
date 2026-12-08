@@ -1,9 +1,17 @@
+import netlify from "@netlify/vite-plugin-tanstack-start";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import tsConfigPaths from "vite-tsconfig-paths";
 import svgr from "vite-plugin-svgr";
 
-// https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), tsConfigPaths(), svgr()],
+  resolve: { tsconfigPaths: true },
+  plugins: [
+    netlify({ dev: { edgeFunctions: { enabled: false } } }),
+    tailwindcss(),
+    tanstackStart(),
+    viteReact(),
+    svgr(),
+  ],
 });

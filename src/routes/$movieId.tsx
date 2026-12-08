@@ -1,14 +1,12 @@
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { Link, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { MovieCard } from "@/components/movie-card";
+import DefaultImage from "@/assets/icons/default.svg?react";
 import { CircularProgress } from "@/components/circular-progress";
-
-import { creditsSchema, movieReqSchema, moviesService } from "@/services/movies-services";
-
-import { ReactComponent as DefaultImage } from "@/assets/icons/default.svg";
+import { ErrorScreen } from "@/components/error-screen";
+import { MovieCard } from "@/components/movie-card";
 import { Spinner } from "@/components/spinner";
-import { useEffect } from "react";
+import { creditsSchema, getMovieById, movieReqSchema } from "@/services/movies-services";
 
 type CrewInfoProps = {
   name: string;
@@ -120,16 +118,11 @@ function getReleaseInfo(movie: MovieReq) {
   return { certification: "L", release_date: movie.release_date, country: originalCountry };
 }
 
-export function MovieDetails() {
-  const { movieId } = useParams();
-  const {
-    data: movieData,
-    isLoading,
-    isError,
-  } = useQuery({
+function movieQueryOptions(movieId: string) {
+  return queryOptions({
     queryKey: ["movie", movieId],
     queryFn: async () => {
-      const movie = await moviesService.getMovieById(movieId);
+      const movie = await getMovieById({ data: movieId });
 
       const releaseInfo = getReleaseInfo(movie);
 
@@ -155,37 +148,32 @@ export function MovieDetails() {
         userRating: Math.round(movie.vote_average * 10),
       } as Movie;
     },
-    staleTime: 1000 * 60 * 60 * 24, // 1 day
+    staleTime: 1000 * 60 * 60 * 24,
   });
+}
 
-  useEffect(() => {
-    if (movieData) {
-      document.title = `${movieData.title} - TMDB`;
-    }
+export const Route = createFileRoute("/$movieId")({
+  loader: ({ context: { queryClient }, params }) =>
+    queryClient.ensureQueryData(movieQueryOptions(params.movieId)),
+  head: ({ loaderData }) => ({
+    meta: [{ title: `${loaderData?.title} - TMDB` }],
+  }),
+  component: MovieDetails,
+  pendingComponent: MovieDetailsPending,
+  errorComponent: ErrorScreen,
+});
 
-    return () => {
-      document.title = "Início - TMDB";
-    };
-  }, [movieData]);
+function MovieDetailsPending() {
+  return (
+    <div className="flex h-[calc(100vh-51px)] items-center justify-center">
+      <Spinner />
+    </div>
+  );
+}
 
-  if (isLoading) {
-    return (
-      <div className="flex h-[calc(100vh-51px)] items-center justify-center">
-        <Spinner />
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="flex h-[calc(100vh-51px)] flex-col items-center justify-center">
-        <h1 className="font-bold">Ocorreu um erro!</h1>
-        <Link to="/" className="text-blue-500 hover:underline">
-          Voltar para a página inicial
-        </Link>
-      </div>
-    );
-  }
+function MovieDetails() {
+  const { movieId } = Route.useParams();
+  const { data: movieData } = useSuspenseQuery(movieQueryOptions(movieId));
 
   const topCast = movieData.credits.cast.slice(0, 16);
   const topCrewMembers = movieData.credits.crew.slice(0, 5);

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 const baseUrl = "https://api.themoviedb.org/3/";
 
 export async function get<T>(
@@ -8,6 +7,12 @@ export async function get<T>(
   path: string,
   query: Record<string, string> = {},
 ): Promise<T> {
+  const token = process.env.TMDB_API_READ_TOKEN;
+
+  if (!token) {
+    throw new Error("TMDB_API_READ_TOKEN is not set");
+  }
+
   const url = new URL(path, baseUrl);
 
   for (const [key, value] of Object.entries(query)) {
@@ -16,7 +21,7 @@ export async function get<T>(
 
   const response = await fetch(url, {
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${token}`,
     },
   });
 

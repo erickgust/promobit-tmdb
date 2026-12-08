@@ -1,4 +1,4 @@
-import { ReactComponent as CloseIcon } from "@/assets/icons/close-icon.svg";
+import CloseIcon from "@/assets/icons/close-icon.svg?react";
 
 type GenreItemProps = {
   genreName: string;

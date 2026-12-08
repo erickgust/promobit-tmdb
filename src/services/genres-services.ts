@@ -1,3 +1,4 @@
+import { createServerFn } from "@tanstack/react-start";
 import { get } from "@/utils/http";
 import { z } from "zod";
 
@@ -12,14 +13,10 @@ const genresSchema = z.object({
 
 export type GenreList = z.infer<typeof genresSchema>["genres"];
 
-function listGenres() {
+export const listGenres = createServerFn({ method: "GET" }).handler(() => {
   const query = {
     language: "pt-BR",
   };
 
   return get(genresSchema, "genre/movie/list", query);
-}
-
-export const genresService = {
-  listGenres,
-};
+});

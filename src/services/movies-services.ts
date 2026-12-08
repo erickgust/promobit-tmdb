@@ -1,3 +1,4 @@
+import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { get } from "@/utils/http";
 
@@ -85,31 +86,30 @@ export const movieReqSchema = z.object({
   }),
 });
 
-function listMovies(genres: number[]) {
-  const selectedGenresQuery = genres.join("|");
+export const listMovies = createServerFn({ method: "GET" })
+  .validator(z.array(z.number()))
+  .handler(({ data: genres }) => {
+    const selectedGenresQuery = genres.join("|");
 
-  const query = {
-    language: "pt-BR",
-    sort_by: "popularity.desc",
-    include_adult: "false",
-    include_video: "false",
-    page: "1",
-    with_genres: selectedGenresQuery,
-  };
+    const query = {
+      language: "pt-BR",
+      sort_by: "popularity.desc",
+      include_adult: "false",
+      include_video: "false",
+      page: "1",
+      with_genres: selectedGenresQuery,
+    };
 
-  return get(discoverScheme, "discover/movie", query);
-}
+    return get(discoverScheme, "discover/movie", query);
+  });
 
-function getMovieById(id = "") {
-  const query = {
-    append_to_response: "recommendations,release_dates,credits,videos",
-    language: "pt-BR",
-  };
+export const getMovieById = createServerFn({ method: "GET" })
+  .validator(z.string().regex(/^\d+$/))
+  .handler(({ data: id }) => {
+    const query = {
+      append_to_response: "recommendations,release_dates,credits,videos",
+      language: "pt-BR",
+    };
 
-  return get(movieReqSchema, `movie/${id}`, query);
-}
-
-export const moviesService = {
-  listMovies,
-  getMovieById,
-};
+    return get(movieReqSchema, `movie/${id}`, query);
+  });

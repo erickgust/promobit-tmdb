@@ -1,8 +1,8 @@
-import { Link } from "react-router-dom";
+import { Link } from "@tanstack/react-router";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 
-import { ReactComponent as DefaultImage } from "@/assets/icons/default.svg";
+import DefaultImage from "@/assets/icons/default.svg?react";
 
 function formatDate(date: string) {
   const formattedDate = dayjs(date).locale("pt-br").format("DD MMM YYYY");
@@ -22,7 +22,7 @@ export function MovieCard({ title, date, poster, id }: MovieCardProps) {
 
   return (
     <article className="inline-block w-39 sm:w-44">
-      <Link to={"/" + id}>
+      <Link to="/$movieId" params={{ movieId: String(id) }}>
         {!isPosterNull ? (
           <img
             src={poster}
