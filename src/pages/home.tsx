@@ -1,47 +1,47 @@
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { Genres } from '@/components/genres'
-import { Spinner } from '@/components/spinner'
-import { MovieCard } from '@/components/movie-card'
-import { moviesService } from '@/services/movies-services'
-import { genresService } from '@/services/genres-services'
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Genres } from "@/components/genres";
+import { Spinner } from "@/components/spinner";
+import { MovieCard } from "@/components/movie-card";
+import { moviesService } from "@/services/movies-services";
+import { genresService } from "@/services/genres-services";
 
-export function Home () {
-  const [selectedGenres, setSelectedGenres] = useState<number[]>([])
+export function Home() {
+  const [selectedGenres, setSelectedGenres] = useState<number[]>([]);
 
   const { data, isError, isLoading } = useQuery({
-    queryKey: ['movies', selectedGenres],
+    queryKey: ["movies", selectedGenres],
     queryFn: () => {
-      return moviesService.listMovies(selectedGenres)
+      return moviesService.listMovies(selectedGenres);
     },
     staleTime: 1000 * 60 * 60, // 1 hour
-  })
+  });
 
   const { data: genresData } = useQuery({
-    queryKey: ['genres'],
+    queryKey: ["genres"],
     queryFn: genresService.listGenres,
     staleTime: 1000 * 60 * 60 * 24 * 7, // 1 week
-  })
+  });
 
   if (isError) {
-    return <div>Não foi possível obter os filmes</div>
+    return <div>Não foi possível obter os filmes</div>;
   }
 
-  const genres = genresData?.genres ?? []
-  const movies = data?.results
-  const hasMovies = !isLoading && !!movies?.length
+  const genres = genresData?.genres ?? [];
+  const movies = data?.results;
+  const hasMovies = !isLoading && !!movies?.length;
 
-  function handleSelectedGenre (id: number) {
-    const alreadySelected = selectedGenres.includes(id)
+  function handleSelectedGenre(id: number) {
+    const alreadySelected = selectedGenres.includes(id);
 
     if (alreadySelected) {
-      const filteredGenres = selectedGenres.filter(item => item !== id)
+      const filteredGenres = selectedGenres.filter((item) => item !== id);
 
-      setSelectedGenres(filteredGenres)
+      setSelectedGenres(filteredGenres);
     } else {
-      setSelectedGenres(prevState => {
-        return [...prevState, id].sort()
-      })
+      setSelectedGenres((prevState) => {
+        return [...prevState, id].sort();
+      });
     }
   }
 
@@ -54,14 +54,14 @@ export function Home () {
       />
 
       {isLoading && (
-        <div className='flex justify-center items-center mt-10'>
+        <div className="flex justify-center items-center mt-10">
           <Spinner />
         </div>
       )}
 
       {hasMovies && (
-        <section className='mx-auto max-w-7xl px-4 py-8 flex justify-center gap-4 sm:gap-8 flex-wrap'>
-          {movies.map(movie => (
+        <section className="mx-auto max-w-7xl px-4 py-8 flex justify-center gap-4 sm:gap-8 flex-wrap">
+          {movies.map((movie) => (
             <MovieCard
               key={movie.title}
               date={movie.release_date}
@@ -72,7 +72,6 @@ export function Home () {
           ))}
         </section>
       )}
-
     </main>
-  )
+  );
 }

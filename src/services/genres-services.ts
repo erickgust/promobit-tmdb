@@ -1,23 +1,25 @@
-import { get } from '@/utils/http'
-import { z } from 'zod'
+import { get } from "@/utils/http";
+import { z } from "zod";
 
 const genresSchema = z.object({
-  genres: z.array(z.object({
-    name: z.string(),
-    id: z.number(),
-  })),
-})
+  genres: z.array(
+    z.object({
+      name: z.string(),
+      id: z.number(),
+    }),
+  ),
+});
 
-export type GenreList = z.infer<typeof genresSchema>['genres']
+export type GenreList = z.infer<typeof genresSchema>["genres"];
 
-function listGenres () {
+function listGenres() {
   const query = {
-    language: 'pt-BR',
-  }
+    language: "pt-BR",
+  };
 
-  return get(genresSchema, 'genre/movie/list', query)
+  return get(genresSchema, "genre/movie/list", query);
 }
 
 export const genresService = {
   listGenres,
-}
+};

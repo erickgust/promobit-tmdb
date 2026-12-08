@@ -7,10 +7,6 @@
       "Bash(bun run type-check)",
       "Bash(bun run build)"
     ],
-    "deny": [
-      "Read(./.env)",
-      "Read(./.env.*.local)",
-      "Read(./.env.local)"
-    ]
+    "deny": ["Read(./.env)", "Read(./.env.*.local)", "Read(./.env.local)"]
   }
 }

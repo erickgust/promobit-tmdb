@@ -1,16 +1,18 @@
-import { z } from 'zod'
-import { get } from '@/utils/http'
+import { z } from "zod";
+import { get } from "@/utils/http";
 
 export const discoverScheme = z.object({
   page: z.number(),
-  results: z.array(z.object({
-    poster_path: z.string().nullable(),
-    release_date: z.string(),
-    title: z.string(),
-    id: z.number(),
-  })),
+  results: z.array(
+    z.object({
+      poster_path: z.string().nullable(),
+      release_date: z.string(),
+      title: z.string(),
+      id: z.number(),
+    }),
+  ),
   total_pages: z.number(),
-})
+});
 
 export const creditsSchema = z.object({
   cast: z.array(
@@ -28,7 +30,7 @@ export const creditsSchema = z.object({
       job: z.string(),
     }),
   ),
-})
+});
 
 export const movieReqSchema = z.object({
   id: z.number(),
@@ -81,33 +83,33 @@ export const movieReqSchema = z.object({
       }),
     ),
   }),
-})
+});
 
-function listMovies (genres: number[]) {
-  const selectedGenresQuery = genres.join('|')
+function listMovies(genres: number[]) {
+  const selectedGenresQuery = genres.join("|");
 
   const query = {
-    language: 'pt-BR',
-    sort_by: 'popularity.desc',
-    include_adult: 'false',
-    include_video: 'false',
-    page: '1',
+    language: "pt-BR",
+    sort_by: "popularity.desc",
+    include_adult: "false",
+    include_video: "false",
+    page: "1",
     with_genres: selectedGenresQuery,
-  }
+  };
 
-  return get(discoverScheme, 'discover/movie', query)
+  return get(discoverScheme, "discover/movie", query);
 }
 
-function getMovieById (id = '') {
+function getMovieById(id = "") {
   const query = {
-    append_to_response: 'recommendations,release_dates,credits,videos',
-    language: 'pt-BR',
-  }
+    append_to_response: "recommendations,release_dates,credits,videos",
+    language: "pt-BR",
+  };
 
-  return get(movieReqSchema, `movie/${id}`, query)
+  return get(movieReqSchema, `movie/${id}`, query);
 }
 
 export const moviesService = {
   listMovies,
   getMovieById,
-}
+};
