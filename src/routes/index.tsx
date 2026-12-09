@@ -78,7 +78,7 @@ function Home() {
         <section className="mx-auto flex max-w-7xl flex-wrap justify-center gap-4 px-4 py-8 sm:gap-8">
           {movies.map((movie) => (
             <MovieCard
-              key={movie.title}
+              key={movie.id}
               date={movie.release_date}
               poster={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
               title={movie.title}
