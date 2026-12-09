@@ -6,6 +6,7 @@ import { MovieCard } from "@/components/movie-card";
 import { Spinner } from "@/components/spinner";
 import { listGenres } from "@/services/genres-services";
 import { listMovies } from "@/services/movies-services";
+import { toggleGenre } from "@/utils/toggle-genre";
 
 function genresQueryOptions() {
   return queryOptions({
@@ -52,17 +53,7 @@ function Home() {
   const hasMovies = !isPending && !!movies?.length;
 
   function handleSelectedGenre(id: number) {
-    const alreadySelected = selectedGenres.includes(id);
-
-    if (alreadySelected) {
-      const filteredGenres = selectedGenres.filter((item) => item !== id);
-
-      setSelectedGenres(filteredGenres);
-    } else {
-      setSelectedGenres((prevState) => {
-        return [...prevState, id].sort((a, b) => a - b);
-      });
-    }
+    setSelectedGenres((current) => toggleGenre(current, id));
   }
 
   return (
