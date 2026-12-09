@@ -158,6 +158,7 @@ export const Route = createFileRoute("/$movieId")({
   head: ({ loaderData }) => (loaderData ? { meta: [{ title: `${loaderData.title} - TMDB` }] } : {}),
   component: MovieDetails,
   pendingComponent: MovieDetailsPending,
+  pendingMs: 0,
   errorComponent: ErrorScreen,
 });
 
