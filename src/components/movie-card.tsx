@@ -2,24 +2,26 @@ import { Link } from "@tanstack/react-router";
 
 import DefaultImage from "@/assets/icons/default.svg?react";
 import { formatDate } from "@/utils/format-date";
+import { tmdbImageUrl, tmdbPosterSrcSet } from "@/utils/tmdb-image";
 
 type MovieCardProps = {
   title: string;
   date: string;
-  poster: string;
+  posterPath: string | null;
   id: number;
 };
 
-export function MovieCard({ title, date, poster, id }: MovieCardProps) {
-  const isPosterNull = poster.includes("null");
-
+export function MovieCard({ title, date, posterPath, id }: MovieCardProps) {
   return (
     <article className="inline-block w-39 sm:w-44">
       <Link to="/$movieId" params={{ movieId: String(id) }}>
-        {!isPosterNull ? (
+        {posterPath !== null ? (
           <img
-            src={poster}
-            alt={title}
+            src={tmdbImageUrl("w342", posterPath)}
+            srcSet={tmdbPosterSrcSet(posterPath)}
+            sizes="(min-width: 640px) 176px, 156px"
+            alt=""
+            loading="lazy"
             className="h-58 rounded-sm object-cover object-center sm:h-66"
           />
         ) : (

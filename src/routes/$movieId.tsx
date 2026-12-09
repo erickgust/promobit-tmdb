@@ -7,6 +7,7 @@ import { MovieCard } from "@/components/movie-card";
 import { Spinner } from "@/components/spinner";
 import { getMovieById, movieIdSchema } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
+import { tmdbImageUrl } from "@/utils/tmdb-image";
 
 type CrewInfoProps = {
   name: string;
@@ -37,17 +38,15 @@ function ListItem({ children }: ListItemProps) {
 type ActorProfileProps = {
   name: string;
   character: string;
-  image: string;
+  profilePath: string | null;
 };
 
 function ActorProfile(props: ActorProfileProps) {
-  const isImageNull = props.image.includes("null");
-
   return (
     <article className="mx-2 inline-block w-48 overflow-hidden rounded-md p-2 shadow-md first:ml-0">
-      {!isImageNull ? (
+      {props.profilePath !== null ? (
         <img
-          src={props.image}
+          src={tmdbImageUrl("w185", props.profilePath)}
           alt={props.name}
           className="rounded-md object-cover object-center"
           loading="lazy"
@@ -110,7 +109,7 @@ function MovieDetails() {
         <div className="mx-auto w-full max-w-7xl items-start gap-8 sm:flex">
           {movieData.posterPath ? (
             <img
-              src={`https://image.tmdb.org/t/p/w600_and_h900_bestv2${movieData.posterPath}`}
+              src={tmdbImageUrl("w600_and_h900_bestv2", movieData.posterPath)}
               alt={`Pôster de ${movieData.title}`}
               className="mx-auto my-9 w-44 max-w-sm rounded-lg object-cover object-center drop-shadow-md sm:my-0 sm:w-96"
             />
@@ -178,7 +177,7 @@ function MovieDetails() {
                 key={actor.id}
                 name={actor.name}
                 character={actor.character}
-                image={`https://image.tmdb.org/t/p/w185${actor.profile_path}`}
+                profilePath={actor.profile_path}
               />
             ))}
           </div>
@@ -191,7 +190,8 @@ function MovieDetails() {
             <div className="mt-4 aspect-video max-w-5xl">
               <iframe
                 src={`https://www.youtube.com/embed/${movieData.trailerKey}`}
-                title="YouTube video player"
+                title={`Trailer de ${movieData.title}`}
+                loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 className="h-full w-full"
               />
@@ -208,7 +208,7 @@ function MovieDetails() {
                 <MovieCard
                   key={recommendation.id}
                   date={recommendation.release_date}
-                  poster={`https://image.tmdb.org/t/p/w500${recommendation.poster_path}`}
+                  posterPath={recommendation.poster_path}
                   title={recommendation.title}
                   id={recommendation.id}
                 />

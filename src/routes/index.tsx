@@ -108,7 +108,7 @@ function Home() {
             <MovieCard
               key={movie.id}
               date={movie.release_date}
-              poster={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+              posterPath={movie.poster_path}
               title={movie.title}
               id={movie.id}
             />

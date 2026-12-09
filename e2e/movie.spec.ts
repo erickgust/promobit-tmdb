@@ -70,3 +70,15 @@ test("successful pages are cacheable on the cdn and failures are not", async ({ 
   expect(missing.status()).toBe(404);
   expect(missing.headers()["netlify-cdn-cache-control"]).toBeUndefined();
 });
+
+test("/550 defers the trailer and recommendation posters", async ({ page }) => {
+  await page.goto("/550");
+
+  const trailer = page.locator('iframe[src^="https://www.youtube.com/embed/"]');
+  await expect(trailer).toHaveAttribute("loading", "lazy");
+  await expect(trailer).toHaveAttribute("title", "Trailer de Clube da Luta");
+
+  const poster = page.locator("section:has(h2:has-text('Recomendações')) article img").first();
+  await expect(poster).toHaveAttribute("loading", "lazy");
+  await expect(poster).toHaveAttribute("srcset", / 342w/);
+});

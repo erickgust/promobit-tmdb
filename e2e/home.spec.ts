@@ -160,3 +160,15 @@ test("hovering a movie card does not hide the grid", async ({ page }) => {
   await expect(page.getByRole("status")).toHaveCount(0);
   await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
 });
+
+test("cards load posters sized for the card, lazily", async ({ page }) => {
+  await page.goto("/");
+
+  const posters = page.locator("main article img");
+  await expect.poll(() => posters.count()).toBeGreaterThan(5);
+
+  for (const poster of await posters.all()) {
+    await expect(poster).toHaveAttribute("loading", "lazy");
+    await expect(poster).toHaveAttribute("srcset", / 185w, .* 342w, .* 500w$/);
+  }
+});
