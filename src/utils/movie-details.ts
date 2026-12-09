@@ -44,7 +44,15 @@ export function toMovieDetails(movie: MovieReq): MovieDetails {
     posterPath: movie.poster_path,
     cast: movie.credits.cast.slice(0, 16),
     crew: selectFeaturedCrew(movie.credits.crew),
-    recommendations: movie.recommendations.results.slice(0, 6),
+    recommendations: movie.recommendations.results
+      .filter((recommendation) => recommendation.adult !== true)
+      .slice(0, 6)
+      .map(({ id, title, poster_path, release_date }) => ({
+        id,
+        title,
+        poster_path,
+        release_date,
+      })),
     trailerKey: selectTrailer(movie.videos.results),
     ageRestriction: releaseInfo.certification,
     country: releaseInfo.country,

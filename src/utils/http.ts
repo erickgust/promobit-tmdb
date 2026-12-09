@@ -1,4 +1,5 @@
 import "@tanstack/react-start/server-only";
+import { notFound } from "@tanstack/react-router";
 import type { z } from "zod";
 
 const baseUrl = "https://api.themoviedb.org/3/";
@@ -26,6 +27,10 @@ export async function get<T>(
       Authorization: `Bearer ${token}`,
     },
   });
+
+  if (response.status === 404) {
+    throw notFound();
+  }
 
   if (!response.ok) {
     console.error(`TMDB request failed: HTTP ${response.status} for ${path}`);

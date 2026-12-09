@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isNotFound } from "@tanstack/react-router";
 import { z } from "zod";
 import { get } from "@/utils/http";
 
@@ -59,5 +60,13 @@ describe("get", () => {
     fetchMock.mockResolvedValue(Response.json({ genres: "nope" }));
 
     await expect(get(schema, "genre/movie/list")).rejects.toBeInstanceOf(z.ZodError);
+  });
+
+  it("throws a not-found without logging when TMDB answers 404", async () => {
+    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
+    fetchMock.mockResolvedValue(new Response("{}", { status: 404 }));
+
+    await expect(get(schema, "movie/999999999")).rejects.toSatisfy(isNotFound);
+    expect(errorSpy).not.toHaveBeenCalled();
   });
 });

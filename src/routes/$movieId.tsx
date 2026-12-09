@@ -1,11 +1,11 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import DefaultImage from "@/assets/icons/default.svg?react";
 import { CircularProgress } from "@/components/circular-progress";
 import { ErrorScreen } from "@/components/error-screen";
 import { MovieCard } from "@/components/movie-card";
 import { Spinner } from "@/components/spinner";
-import { getMovieById } from "@/services/movies-services";
+import { getMovieById, movieIdSchema } from "@/services/movies-services";
 
 type CrewInfoProps = {
   name: string;
@@ -74,8 +74,13 @@ function movieQueryOptions(movieId: string) {
 }
 
 export const Route = createFileRoute("/$movieId")({
-  loader: ({ context: { queryClient }, params }) =>
-    queryClient.ensureQueryData(movieQueryOptions(params.movieId)),
+  loader: ({ context: { queryClient }, params }) => {
+    if (!movieIdSchema.safeParse(params.movieId).success) {
+      throw notFound();
+    }
+
+    return queryClient.ensureQueryData(movieQueryOptions(params.movieId));
+  },
   head: ({ loaderData }) => (loaderData ? { meta: [{ title: `${loaderData.title} - TMDB` }] } : {}),
   component: MovieDetails,
   pendingComponent: MovieDetailsPending,

@@ -15,5 +15,14 @@ export default defineConfig({
       files: ["src/utils/http.ts"],
       rules: { "no-console": "off" },
     },
+    {
+      files: ["src/utils/http.ts", "src/services/movies-services.ts", "src/routes/$movieId.tsx"],
+      rules: {
+        "typescript/only-throw-error": [
+          "error",
+          { allow: [{ from: "package", package: "@tanstack/router-core", name: "NotFoundError" }] },
+        ],
+      },
+    },
   ],
 });

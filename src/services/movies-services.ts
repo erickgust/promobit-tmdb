@@ -1,3 +1,4 @@
+import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { get } from "@/utils/http";
@@ -34,8 +35,11 @@ export const creditsSchema = z.object({
   ),
 });
 
+export const movieIdSchema = z.string().regex(/^\d+$/);
+
 export const movieReqSchema = z.object({
   id: z.number(),
+  adult: z.boolean().optional(),
   runtime: z.number(),
   genres: z.array(
     z.object({
@@ -51,6 +55,7 @@ export const movieReqSchema = z.object({
     results: z.array(
       z.object({
         id: z.number(),
+        adult: z.boolean().optional(),
         title: z.string(),
         poster_path: z.string().nullable(),
         release_date: z.string(),
@@ -109,7 +114,7 @@ export const listMovies = createServerFn({ method: "GET" })
   });
 
 export const getMovieById = createServerFn({ method: "GET" })
-  .validator(z.string().regex(/^\d+$/))
+  .validator(movieIdSchema)
   .handler(async ({ data: id }) => {
     const query = {
       append_to_response: "recommendations,release_dates,credits,videos",
@@ -117,5 +122,11 @@ export const getMovieById = createServerFn({ method: "GET" })
       include_video_language: "pt,en",
     };
 
-    return toMovieDetails(await get(movieReqSchema, `movie/${id}`, query));
+    const movie = await get(movieReqSchema, `movie/${id}`, query);
+
+    if (movie.adult === true) {
+      throw notFound();
+    }
+
+    return toMovieDetails(movie);
   });

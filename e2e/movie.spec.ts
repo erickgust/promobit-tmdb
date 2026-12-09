@@ -39,9 +39,10 @@ test("a recommendation link opens that movie", async ({ page }) => {
 });
 
 for (const path of ["/abc", "/999999999"]) {
-  test(`${path} shows the error screen`, async ({ page }) => {
-    await page.goto(path);
+  test(`${path} answers 404 with the error screen`, async ({ page }) => {
+    const response = await page.goto(path);
 
+    expect(response?.status()).toBe(404);
     await expect(page.getByText("Ocorreu um erro!")).toBeVisible();
     await expect(page).toHaveTitle("Início - TMDB");
   });

@@ -116,4 +116,24 @@ describe("toMovieDetails", () => {
       ].sort(),
     );
   });
+
+  it("drops adult recommendations before limiting to 6", () => {
+    const results = Array.from({ length: 8 }, (_, index) => ({
+      id: index,
+      title: `Filme ${index}`,
+      poster_path: null,
+      release_date: "2000-01-01",
+      adult: index < 2,
+    }));
+
+    const details = toMovieDetails(movieReq({ recommendations: { results } }));
+
+    expect(details.recommendations.map((item) => item.id)).toEqual([2, 3, 4, 5, 6, 7]);
+    expect(Object.keys(details.recommendations[0]).sort()).toEqual([
+      "id",
+      "poster_path",
+      "release_date",
+      "title",
+    ]);
+  });
 });
