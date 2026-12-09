@@ -94,7 +94,7 @@ export const movieReqSchema = z.object({
 export const listMovies = createServerFn({ method: "GET" })
   .validator(z.array(z.number()))
   .handler(({ data: genres }) => {
-    const selectedGenresQuery = genres.join("|");
+    const selectedGenresQuery = genres.join(",");
 
     const query = {
       language: "pt-BR",

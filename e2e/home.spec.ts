@@ -51,6 +51,21 @@ test("genre filter requests movies through server functions only", async ({ page
   await expect.poll(() => titles.allTextContents()).toEqual(initialTitles);
 });
 
+test("selecting every genre narrows the grid to movies in all of them", async ({ page }) => {
+  await page.goto("/");
+
+  const cards = page.locator("main article");
+  await expect.poll(() => cards.count()).toBeGreaterThan(5);
+  const fullPage = await cards.count();
+
+  for (const label of await page.locator("nav ul li label").all()) {
+    await label.click();
+  }
+
+  await expect(page.getByRole("status")).toHaveCount(0);
+  expect(await cards.count()).toBeLessThan(fullPage);
+});
+
 test("a card opens the details page and the header link returns home", async ({ page }) => {
   await page.goto("/");
 

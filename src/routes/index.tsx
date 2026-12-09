@@ -70,6 +70,10 @@ function Home() {
         </div>
       )}
 
+      {movies?.length === 0 && (
+        <p className="mt-10 text-center">Nenhum filme encontrado com esses gêneros</p>
+      )}
+
       {hasMovies && (
         <section className="mx-auto flex max-w-7xl flex-wrap justify-center gap-4 px-4 py-8 sm:gap-8">
           {movies.map((movie) => (
