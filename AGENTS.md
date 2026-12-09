@@ -9,7 +9,7 @@ A server-rendered React app for browsing TMDB movies. You can filter popular mov
 - Zod validates every API response and every server function input
 - Tailwind CSS 4 is the only styling; there are no CSS modules or CSS-in-JS. Config is CSS-first in `src/index.css` (no `tailwind.config`); the default spacing scale covers sizes like `w-39`. oxfmt sorts class names.
 - SVGs are imported as components through `vite-plugin-svgr`: `import Icon from "@/assets/icons/x.svg?react"`
-- Package manager: **bun** (`bun.lock`). Don't use npm or yarn.
+- Package manager: **bun** (`bun.lock`). Don't use npm or yarn. Keep `BUN_VERSION` in `netlify.toml` at or above the Bun that wrote `bun.lock`: an older Bun can't read it, silently re-resolves dependencies and breaks the TypeScript alias.
 
 ## Commands
 
@@ -45,7 +45,7 @@ src/
   services/             Zod schemas + TMDB calls as server functions (createServerFn)
   utils/http.ts         get(schema, path, query): server-only fetch + Bearer auth + zod parse
   assets/icons/         SVGs
-netlify.toml            Netlify build (SSR via @netlify/vite-plugin-tanstack-start)
+netlify.toml            Netlify build (SSR via @netlify/vite-plugin-tanstack-start); pins NODE_VERSION and BUN_VERSION
 ```
 
 ## How to add things
