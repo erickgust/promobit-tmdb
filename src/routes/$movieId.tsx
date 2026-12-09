@@ -83,7 +83,7 @@ export const Route = createFileRoute("/$movieId")({
     return queryClient.ensureQueryData(movieQueryOptions(params.movieId));
   },
   head: ({ loaderData }) => (loaderData ? { meta: [{ title: `${loaderData.title} - TMDB` }] } : {}),
-  headers: ({ loaderData }) => (loaderData ? cdnCacheHeaders(60 * 60 * 24) : undefined),
+  headers: ({ loaderData }) => cdnCacheHeaders(loaderData, 60 * 60 * 24),
   component: MovieDetails,
   pendingComponent: MovieDetailsPending,
   pendingMs: 0,
