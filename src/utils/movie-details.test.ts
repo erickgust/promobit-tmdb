@@ -23,7 +23,9 @@ function movieReq(overrides: Partial<MovieReq> = {}): MovieReq {
       results: [
         {
           iso_3166_1: "BR",
-          release_dates: [{ certification: "18", release_date: "1999-10-29T00:00:00.000Z" }],
+          release_dates: [
+            { certification: "18", release_date: "1999-10-29T00:00:00.000Z", type: 3 },
+          ],
         },
       ],
     },

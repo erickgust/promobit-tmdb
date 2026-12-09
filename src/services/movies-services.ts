@@ -65,6 +65,7 @@ export const movieReqSchema = z.object({
           z.object({
             certification: z.string(),
             release_date: z.string(),
+            type: z.number(),
           }),
         ),
       }),

@@ -118,9 +118,11 @@ function MovieDetails() {
 
             <div>
               <ul className="flex flex-col flex-wrap gap-2 text-base font-normal sm:flex-row sm:gap-0">
-                <li className="flex h-min w-min items-center rounded-sm border border-gray-400 p-1 leading-none whitespace-nowrap text-gray-400">
-                  {movieData.ageRestriction || "G"}
-                </li>
+                {movieData.ageRestriction !== "" && (
+                  <li className="flex h-min w-min items-center rounded-sm border border-gray-400 p-1 leading-none whitespace-nowrap text-gray-400">
+                    {movieData.ageRestriction}
+                  </li>
+                )}
 
                 <ListItem>
                   {movieData.releaseDate}
