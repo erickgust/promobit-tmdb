@@ -24,13 +24,14 @@ bun run lint:fix
 bun run format       # oxfmt, writes changes
 bun run format:check
 bun run type-check   # tsc --noEmit (TS 7)
+bun run test         # vitest unit tests (src/**/*.test.ts)
 bun run build        # type-check + vite build -> dist/client, dist/server
 bun run preview      # serve the production build locally
 ```
 
-There is no test suite. Treat a change as done when `bun run format:check`, `bun run lint`, `bun run type-check` and `bun run build` all pass. For changes that affect the UI or data loading, also check the production build with `bun run preview`: home grid and genre filter, a movie page, a recommendation link, a direct `/<id>` load, tab titles, and the error screen on `/abc`.
+Treat a change as done when `bun run format:check`, `bun run lint`, `bun run type-check`, `bun run test` and `bun run build` all pass. For changes that affect the UI or data loading, also check the production build with `bun run preview`: home grid and genre filter, a movie page, a recommendation link, a direct `/<id>` load, tab titles, and the error screen on `/abc`.
 
-A lefthook pre-commit hook (`lefthook.yml`) formats and lints the staged files (re-staging fixes), then type-checks the project. To skip the big oxfmt reformat in `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
+A lefthook pre-commit hook (`lefthook.yml`) formats and lints the staged files (re-staging fixes), then type-checks the project and runs the unit tests. To skip the big oxfmt reformat in `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
 ## Environment
 
@@ -53,9 +54,11 @@ src/
   components/           presentational components; error-screen.tsx is the shared error page
   services/             Zod schemas + TMDB calls as server functions (createServerFn)
   utils/http.ts         get(schema, path, query): server-only fetch + Bearer auth + zod parse
+  utils/*.ts            pure helpers, each with a *.test.ts beside it
   assets/icons/         SVGs
 netlify.toml            Netlify build and runtime settings (see Deploy)
 oxlint.config.ts        lint config extending @cloudflare/oxlint-config
+vitest.config.ts        unit test config (standalone, node environment, TZ pinned to America/Sao_Paulo)
 ```
 
 ## How to add things
@@ -66,6 +69,7 @@ oxlint.config.ts        lint config extending @cloudflare/oxlint-config
 - **Page title and meta:** set them in the route's `head()`; `loaderData` is available there but is `undefined` when the loader fails, so return `{}` then and let the root's default title apply.
 - **Errors and loading:** use the route's `errorComponent` / `pendingComponent`. `ErrorScreen` is the shared error page. The router waits 1s before showing a `pendingComponent` unless the route sets `pendingMs` (the movie page uses `pendingMs: 0`).
 - **Images:** build URLs from `https://image.tmdb.org/t/p/<size><path>`. `poster_path` and `profile_path` can be null, so handle that case (see `ActorProfile` in `routes/$movieId.tsx`).
+- **Testable logic:** put pure functions in `src/utils/<name>.ts` with a `<name>.test.ts` beside it; keep components and route files free of logic worth testing.
 - **Routes:** add a file under `src/routes/` (`$param` for path params); the route tree regenerates on `bun run dev` or `bun run build`.
 
 ## Code style
@@ -76,7 +80,7 @@ Lint rules come from the shared `@cloudflare/oxlint-config` preset (extended in 
 
 - Don't add code comments; names and structure should explain the code
 - File names in kebab-case, components in PascalCase; route files follow the router's naming (`__root.tsx`, `$movieId.tsx`)
-- Named exports only (route files export `Route`); `vite.config.ts`, `oxlint.config.ts` and `?react` SVG imports are the only default exports
+- Named exports only (route files export `Route`); `vite.config.ts`, `vitest.config.ts`, `oxlint.config.ts` and `?react` SVG imports are the only default exports
 - Import with the `@/` alias (`@/components/...`), not long relative paths; use `import type` for type-only imports
 - Use `type` for props (`type XProps = {...}`) and `Array<T>` for array types
 - User-facing strings in pt-BR

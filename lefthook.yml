@@ -2,12 +2,18 @@ pre-commit:
   piped: true
   commands:
     format:
+      priority: 1
       glob: "*.{js,ts,tsx,json,jsonc,css,md,yml,yaml}"
       run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
     lint:
+      priority: 2
       glob: "*.{js,ts,tsx}"
       run: bunx oxlint --fix {staged_files}
       stage_fixed: true
     types:
+      priority: 3
       run: bun run type-check
+    test:
+      priority: 4
+      run: bun run test
