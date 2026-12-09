@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 const hydrationErrors: Array<string> = [];
 
@@ -98,4 +99,64 @@ test("a card opens the details page and the header link returns home", async ({ 
 
   await page.waitForURL("/");
   await expect(page).toHaveTitle("Início - TMDB");
+});
+
+const checkedGenres = (page: Page) => page.locator("nav ul li input:checked");
+
+test("the genre filter survives opening a movie and going back", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("nav ul li label", { hasText: "Animação" }).click();
+  await expect(page).toHaveURL(/genres=/);
+  await expect(page.getByRole("status")).toHaveCount(0);
+
+  await page.locator("main article a").first().click();
+  await expect(page.locator("h2", { hasText: "Elenco" })).toBeVisible();
+  await page.goBack();
+
+  await expect(page).toHaveURL(/genres=/);
+  await expect(checkedGenres(page)).toHaveCount(1);
+});
+
+test("a filtered url is rendered with its filter on the server", async ({ page, request }) => {
+  await page.goto("/");
+  await page.locator("nav ul li label", { hasText: "Animação" }).click();
+  await expect(page).toHaveURL(/genres=/);
+
+  const html = await (await request.get(page.url())).text();
+  expect(html.match(/<input[^>]*checked=""/g)).toHaveLength(1);
+});
+
+test("quick clicks keep every genre while movies load", async ({ page }) => {
+  await page.goto("/");
+  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+
+  await page.route(
+    (url) => url.pathname.includes("_serverFn"),
+    async (route) => {
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 1500);
+      });
+      await route.continue();
+    },
+  );
+
+  await page.locator("nav ul li label", { hasText: "Animação" }).click();
+  await page.locator("nav ul li label", { hasText: "Comédia" }).click();
+
+  await expect(checkedGenres(page)).toHaveCount(2, { timeout: 1000 });
+  await expect(page.getByRole("status")).toBeVisible();
+  await expect(page.getByRole("status")).toHaveCount(0, { timeout: 15_000 });
+
+  const genres: unknown = JSON.parse(new URL(page.url()).searchParams.get("genres") ?? "[]");
+  expect(genres).toHaveLength(2);
+});
+
+test("hovering a movie card does not hide the grid", async ({ page }) => {
+  await page.goto("/");
+  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+
+  await page.locator("main article a").first().hover();
+
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
 });

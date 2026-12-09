@@ -1,6 +1,7 @@
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { genreIdsSchema } from "@/utils/genre-search";
 import { get } from "@/utils/http";
 import { toMovieDetails } from "@/utils/movie-details";
 
@@ -97,7 +98,7 @@ export const movieReqSchema = z.object({
 });
 
 export const listMovies = createServerFn({ method: "GET" })
-  .validator(z.array(z.number()))
+  .validator(genreIdsSchema)
   .handler(({ data: genres }) => {
     const selectedGenresQuery = genres.join(",");
 
