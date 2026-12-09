@@ -10,6 +10,7 @@ export async function get<T>(
   const token = process.env.TMDB_API_READ_TOKEN;
 
   if (!token) {
+    console.error("TMDB request failed: TMDB_API_READ_TOKEN is not set");
     throw new Error("TMDB_API_READ_TOKEN is not set");
   }
 
@@ -26,6 +27,7 @@ export async function get<T>(
   });
 
   if (!response.ok) {
+    console.error(`TMDB request failed: HTTP ${response.status} for ${path}`);
     throw new Error(response.statusText);
   }
 
