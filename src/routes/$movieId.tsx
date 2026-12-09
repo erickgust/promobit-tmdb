@@ -174,7 +174,8 @@ function MovieDetails() {
                 </li>
 
                 <ListItem>
-                  {movieData.releaseDate} ({movieData.country})
+                  {movieData.releaseDate}
+                  {movieData.country ? ` (${movieData.country})` : ""}
                 </ListItem>
 
                 <ListItem>{movieData.genres.map((genre) => genre.name).join(", ")}</ListItem>

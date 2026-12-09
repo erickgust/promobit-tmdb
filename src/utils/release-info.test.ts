@@ -59,4 +59,23 @@ describe("getReleaseInfo", () => {
       country: "US",
     });
   });
+
+  it("does not throw when the movie has no production countries", () => {
+    const movie = movieReq({ production_countries: [] });
+
+    expect(getReleaseInfo(movie)).toEqual({
+      certification: "L",
+      release_date: "1999-10-15",
+      country: "",
+    });
+  });
+
+  it("still returns the BR release when the movie has no production countries", () => {
+    const movie = movieReq({
+      production_countries: [],
+      release_dates: { results: [brRelease, usRelease] },
+    });
+
+    expect(getReleaseInfo(movie).country).toBe("BR");
+  });
 });
