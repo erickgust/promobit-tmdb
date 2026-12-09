@@ -3,6 +3,7 @@ import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/reac
 import { ErrorScreen } from "@/components/error-screen";
 import { Header } from "@/components/header";
 import appCss from "@/index.css?url";
+import { StrictMode } from "react";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -33,8 +34,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <Header />
-        {children}
+        <StrictMode>
+          <Header />
+          {children}
+        </StrictMode>
         <Scripts />
       </body>
     </html>
