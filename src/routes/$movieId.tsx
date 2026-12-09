@@ -76,7 +76,7 @@ type Movie = {
   }>;
   title: string;
   overview: string;
-  posterPath: string;
+  posterPath: string | null;
   recommendations: Array<{
     id: number;
     title: string;
@@ -158,11 +158,17 @@ function MovieDetails() {
     <main>
       <header className="bg-[#2e1065] p-4 py-16 text-white sm:max-h-144">
         <div className="mx-auto w-full max-w-7xl items-start gap-8 sm:flex">
-          <img
-            src={`https://image.tmdb.org/t/p/w600_and_h900_bestv2${movieData.posterPath}`}
-            alt="Poster"
-            className="mx-auto my-9 w-44 max-w-sm rounded-lg object-cover object-center drop-shadow-md sm:my-0 sm:w-96"
-          />
+          {movieData.posterPath ? (
+            <img
+              src={`https://image.tmdb.org/t/p/w600_and_h900_bestv2${movieData.posterPath}`}
+              alt="Poster"
+              className="mx-auto my-9 w-44 max-w-sm rounded-lg object-cover object-center drop-shadow-md sm:my-0 sm:w-96"
+            />
+          ) : (
+            <div className="mx-auto my-9 flex aspect-2/3 w-44 max-w-sm items-center justify-center rounded-lg bg-gray-100 drop-shadow-md sm:my-0 sm:w-96">
+              <DefaultImage className="w-24" aria-label="Pôster indisponível" />
+            </div>
+          )}
 
           <div className="w-full">
             <h1 className="mb-2 text-3xl font-bold">{movieData.title}</h1>
