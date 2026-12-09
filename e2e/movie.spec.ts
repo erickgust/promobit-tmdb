@@ -20,6 +20,7 @@ test("/550 is rendered on the server and shows the movie details", async ({ page
 
   await expect(page.locator("h1")).toHaveText("Clube da Luta");
   await expect(page.locator("h2", { hasText: "Elenco" })).toBeVisible();
+  await expect(page.getByText("Avaliação dos usuários")).toBeVisible();
   await expect(page.locator("h2", { hasText: "Recomendações" })).toBeVisible();
   await expect(page.locator("main header strong", { hasText: "David Fincher" })).toBeVisible();
   await expect(page.locator("main header p", { hasText: "Diretor" })).toBeVisible();

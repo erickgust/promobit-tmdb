@@ -11,6 +11,7 @@ function movieReq(overrides: Partial<MovieReq> = {}): MovieReq {
     overview: "Sinopse",
     poster_path: "/p.jpg",
     vote_average: 8.43,
+    vote_count: 1000,
     recommendations: {
       results: Array.from({ length: 8 }, (_, index) => ({
         id: index,
@@ -97,6 +98,10 @@ describe("toMovieDetails", () => {
 
   it("shows only minutes under an hour", () => {
     expect(toMovieDetails(movieReq({ runtime: 45 })).duration).toBe("45m");
+  });
+
+  it("has no user rating when nobody has voted", () => {
+    expect(toMovieDetails(movieReq({ vote_average: 0, vote_count: 0 })).userRating).toBeNull();
   });
 
   it("picks the trailer key or null", () => {

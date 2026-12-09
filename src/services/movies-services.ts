@@ -53,6 +53,7 @@ export const movieReqSchema = z.object({
   overview: z.string(),
   poster_path: z.string().nullable(),
   vote_average: z.number(),
+  vote_count: z.number(),
   recommendations: z.object({
     results: z.array(
       z.object({

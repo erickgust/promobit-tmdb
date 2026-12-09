@@ -150,10 +150,12 @@ function MovieDetails() {
                 {movieData.duration !== "" && <ListItem>{movieData.duration}</ListItem>}
               </ul>
 
-              <div className="my-8 flex w-60 items-center justify-start gap-1">
-                <CircularProgress size={75} percent={movieData.userRating ?? 0} />
-                <span className="inline-block text-base">Avaliação dos usuários</span>
-              </div>
+              {movieData.userRating !== null && (
+                <div className="my-8 flex w-60 items-center justify-start gap-1">
+                  <CircularProgress size={75} percent={movieData.userRating} />
+                  <span className="inline-block text-base">Avaliação dos usuários</span>
+                </div>
+              )}
 
               <div>
                 {!!movieData.overview && <h2 className="mb-4 text-xl font-bold">Sinopse</h2>}
@@ -174,20 +176,22 @@ function MovieDetails() {
       </header>
 
       <div className="mx-auto mt-11 max-w-7xl px-4 sm:mt-20">
-        <section>
-          <h2 className="mb-4 text-2xl font-bold sm:mb-6">Elenco</h2>
+        {movieData.cast.length > 0 && (
+          <section>
+            <h2 className="mb-4 text-2xl font-bold sm:mb-6">Elenco</h2>
 
-          <div className="overflow-x-auto whitespace-nowrap">
-            {movieData.cast.map((actor) => (
-              <ActorProfile
-                key={actor.id}
-                name={actor.name}
-                character={actor.character}
-                profilePath={actor.profile_path}
-              />
-            ))}
-          </div>
-        </section>
+            <div className="overflow-x-auto whitespace-nowrap">
+              {movieData.cast.map((actor) => (
+                <ActorProfile
+                  key={actor.id}
+                  name={actor.name}
+                  character={actor.character}
+                  profilePath={actor.profile_path}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         {!!movieData.trailerKey && (
           <section className="mt-12 sm:mt-16">

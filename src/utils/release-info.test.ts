@@ -11,6 +11,7 @@ function movieReq(overrides: Partial<MovieReq> = {}): MovieReq {
     overview: "",
     poster_path: "/poster.jpg",
     vote_average: 7,
+    vote_count: 1000,
     recommendations: { results: [] },
     release_dates: { results: [] },
     release_date: "1999-10-15",

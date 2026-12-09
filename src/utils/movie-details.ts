@@ -23,7 +23,7 @@ export type MovieDetails = {
   releaseDate: string;
   country: string;
   duration: string;
-  userRating: number;
+  userRating: number | null;
 };
 
 export function toMovieDetails(movie: MovieReq): MovieDetails {
@@ -64,6 +64,6 @@ export function toMovieDetails(movie: MovieReq): MovieDetails {
     country: releaseInfo.country,
     releaseDate,
     duration,
-    userRating: Math.round(movie.vote_average * 10),
+    userRating: movie.vote_count === 0 ? null : Math.round(movie.vote_average * 10),
   };
 }

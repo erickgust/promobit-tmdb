@@ -9,6 +9,7 @@ const movie = {
   overview: "",
   poster_path: null,
   vote_average: 7,
+  vote_count: 1000,
   recommendations: { results: [] },
   release_dates: { results: [] },
   release_date: "1999-10-15",
