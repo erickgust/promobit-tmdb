@@ -172,3 +172,28 @@ test("cards load posters sized for the card, lazily", async ({ page }) => {
     await expect(poster).toHaveAttribute("srcset", / 185w, .* 342w, .* 500w$/);
   }
 });
+
+const isServerFn = (url: string) => url.includes("/_serverFn/");
+
+test("data the browser fetches later is cacheable on the cdn", async ({ page }) => {
+  test.skip(
+    !!process.env.BASE_URL,
+    "a deployed CDN may not pass its own cache header through to clients",
+  );
+
+  await page.goto("/");
+  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+
+  const movies = page.waitForResponse((response) => isServerFn(response.url()));
+  await page.locator("nav ul li label", { hasText: "Animação" }).click();
+  expect((await movies).headers()["netlify-cdn-cache-control"]).toBe(
+    "public, durable, max-age=3600, stale-while-revalidate=3600",
+  );
+  await expect(page.getByRole("status")).toHaveCount(0);
+
+  const movie = page.waitForResponse((response) => isServerFn(response.url()));
+  await page.locator("main article a").first().hover();
+  expect((await movie).headers()["netlify-cdn-cache-control"]).toBe(
+    "public, durable, max-age=86400, stale-while-revalidate=86400",
+  );
+});

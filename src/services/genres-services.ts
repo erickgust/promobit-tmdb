@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { get } from "@/utils/http";
+import { cacheServerFnResponse } from "@/utils/server-fn-cache";
 import { z } from "zod";
 
 const genresSchema = z.object({
@@ -13,10 +14,13 @@ const genresSchema = z.object({
 
 export type GenreList = z.infer<typeof genresSchema>["genres"];
 
-export const listGenres = createServerFn({ method: "GET" }).handler(() => {
+export const listGenres = createServerFn({ method: "GET" }).handler(async () => {
   const query = {
     language: "pt-BR",
   };
 
-  return get(genresSchema, "genre/movie/list", query);
+  const genres = await get(genresSchema, "genre/movie/list", query);
+  cacheServerFnResponse(60 * 60 * 24 * 7);
+
+  return genres;
 });

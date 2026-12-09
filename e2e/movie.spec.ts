@@ -62,10 +62,14 @@ test("successful pages are cacheable on the cdn and failures are not", async ({ 
   );
 
   const movie = await request.get("/550");
-  expect(movie.headers()["netlify-cdn-cache-control"]).toContain("max-age=86400");
+  expect(movie.headers()["netlify-cdn-cache-control"]).toBe(
+    "public, durable, max-age=86400, stale-while-revalidate=86400",
+  );
 
   const home = await request.get("/");
-  expect(home.headers()["netlify-cdn-cache-control"]).toContain("max-age=3600");
+  expect(home.headers()["netlify-cdn-cache-control"]).toBe(
+    "public, durable, max-age=3600, stale-while-revalidate=3600",
+  );
 
   const missing = await request.get("/abc");
   expect(missing.status()).toBe(404);

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { genreIdsSchema } from "@/utils/genre-search";
 import { get } from "@/utils/http";
 import { toMovieDetails } from "@/utils/movie-details";
+import { cacheServerFnResponse } from "@/utils/server-fn-cache";
 
 export const discoverScheme = z.object({
   page: z.number(),
@@ -99,7 +100,7 @@ export const movieReqSchema = z.object({
 
 export const listMovies = createServerFn({ method: "GET" })
   .validator(genreIdsSchema)
-  .handler(({ data: genres }) => {
+  .handler(async ({ data: genres }) => {
     const selectedGenresQuery = genres.join(",");
 
     const query = {
@@ -111,7 +112,10 @@ export const listMovies = createServerFn({ method: "GET" })
       with_genres: selectedGenresQuery,
     };
 
-    return get(discoverScheme, "discover/movie", query);
+    const movies = await get(discoverScheme, "discover/movie", query);
+    cacheServerFnResponse(60 * 60);
+
+    return movies;
   });
 
 export const getMovieById = createServerFn({ method: "GET" })
@@ -128,6 +132,8 @@ export const getMovieById = createServerFn({ method: "GET" })
     if (movie.adult === true) {
       throw notFound();
     }
+
+    cacheServerFnResponse(60 * 60 * 24);
 
     return toMovieDetails(movie);
   });
