@@ -1,8 +1,13 @@
 import "@tanstack/react-start/server-only";
 import { notFound } from "@tanstack/react-router";
-import type { z } from "zod";
+import { z } from "zod";
 
 const baseUrl = "https://api.themoviedb.org/3/";
+const requestTimeoutMs = 8000;
+
+function logFailure(path: string, reason: string) {
+  console.error(`TMDB request failed: ${reason} for ${path}`);
+}
 
 export async function get<T>(
   zodSchema: z.ZodType<T>,
@@ -22,22 +27,44 @@ export async function get<T>(
     url.searchParams.append(key, value);
   }
 
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      signal: AbortSignal.timeout(requestTimeoutMs),
+    });
+  } catch (error) {
+    logFailure(path, String(error));
+    throw error;
+  }
 
   if (response.status === 404) {
     throw notFound();
   }
 
   if (!response.ok) {
-    console.error(`TMDB request failed: HTTP ${response.status} for ${path}`);
+    logFailure(path, `HTTP ${response.status}`);
     throw new Error(response.statusText);
   }
 
-  const data: unknown = await response.json();
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch (error) {
+    logFailure(path, String(error));
+    throw error;
+  }
 
-  return zodSchema.parse(data);
+  const result = zodSchema.safeParse(data);
+
+  if (!result.success) {
+    console.error(
+      `TMDB request failed: unexpected response for ${path}\n${z.prettifyError(result.error)}`,
+    );
+    throw result.error;
+  }
+
+  return result.data;
 }

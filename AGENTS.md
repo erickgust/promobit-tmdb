@@ -40,7 +40,7 @@ Put `TMDB_API_READ_TOKEN` in `.env.local` (gitignored); `.env.example` shows the
 
 ## Deploy
 
-Netlify builds from `main` using `netlify.toml` (`bun run build`, publish `dist/client`, `NODE_VERSION`, `BUN_VERSION`); values there override the Netlify UI. Pages render in a Netlify function via `@netlify/vite-plugin-tanstack-start`. `TMDB_API_READ_TOKEN` must be set in the Netlify site's environment variables. TMDB failures are logged as `TMDB request failed: ...` in the function logs.
+Netlify builds from `main` using `netlify.toml` (`bun run build`, publish `dist/client`, `NODE_VERSION`, `BUN_VERSION`); values there override the Netlify UI. Pages render in a Netlify function via `@netlify/vite-plugin-tanstack-start`. `TMDB_API_READ_TOKEN` must be set in the Netlify site's environment variables. TMDB failures (HTTP errors, network errors, requests over the 8-second timeout, and responses that don't match their Zod schema) are logged as `TMDB request failed: ...` in the function logs; TMDB's 404 is not logged.
 
 ## CI
 

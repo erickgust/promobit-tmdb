@@ -33,6 +33,7 @@ describe("get", () => {
   it("requests the url with the bearer token and returns the parsed body", async () => {
     vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
     fetchMock.mockResolvedValue(Response.json({ genres: [] }));
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
 
     const result = await get(schema, "genre/movie/list", { language: "pt-BR" });
 
@@ -43,7 +44,9 @@ describe("get", () => {
     );
     expect(fetchMock.mock.calls[0][1]).toEqual({
       headers: { Authorization: "Bearer test-token" },
+      signal: expect.any(AbortSignal),
     });
+    expect(timeoutSpy).toHaveBeenCalledWith(8000);
   });
 
   it("throws and logs on an HTTP error", async () => {
@@ -60,6 +63,34 @@ describe("get", () => {
     fetchMock.mockResolvedValue(Response.json({ genres: "nope" }));
 
     await expect(get(schema, "genre/movie/list")).rejects.toBeInstanceOf(z.ZodError);
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringMatching(/^TMDB request failed: unexpected response for genre\/movie\/list\n/),
+    );
+  });
+
+  it("throws and logs when the request fails or times out", async () => {
+    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
+    fetchMock.mockRejectedValue(
+      new DOMException("The operation was aborted due to timeout", "TimeoutError"),
+    );
+
+    await expect(get(schema, "genre/movie/list")).rejects.toThrow();
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      "TMDB request failed: TimeoutError: The operation was aborted due to timeout for genre/movie/list",
+    );
+  });
+
+  it("throws and logs when the body is not json", async () => {
+    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
+    fetchMock.mockResolvedValue(new Response("<html>", { status: 200 }));
+
+    await expect(get(schema, "genre/movie/list")).rejects.toThrow();
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringMatching(/^TMDB request failed: SyntaxError: .* for genre\/movie\/list$/),
+    );
   });
 
   it("throws a not-found without logging when TMDB answers 404", async () => {
