@@ -45,7 +45,7 @@ src/
   services/             Zod schemas + TMDB calls as server functions (createServerFn)
   utils/http.ts         get(schema, path, query): server-only fetch + Bearer auth + zod parse
   assets/icons/         SVGs
-netlify.toml            Netlify build (SSR via @netlify/vite-plugin-tanstack-start); pins NODE_VERSION and BUN_VERSION
+netlify.toml            Netlify build (SSR via @netlify/vite-plugin-tanstack-start); pins NODE_VERSION (production Node, keep `@types/node` on the same major) and BUN_VERSION
 ```
 
 ## How to add things
