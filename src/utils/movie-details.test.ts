@@ -85,6 +85,12 @@ describe("toMovieDetails", () => {
     ]);
   });
 
+  it("has no release date when TMDB has none", () => {
+    const movie = movieReq({ release_date: "", release_dates: { results: [] } });
+
+    expect(toMovieDetails(movie).releaseDate).toBe("");
+  });
+
   it("picks the trailer key or null", () => {
     expect(toMovieDetails(movieReq()).trailerKey).toBe("abc");
     expect(toMovieDetails(movieReq({ videos: { results: [] } })).trailerKey).toBeNull();

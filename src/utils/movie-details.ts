@@ -29,9 +29,10 @@ export type MovieDetails = {
 export function toMovieDetails(movie: MovieReq): MovieDetails {
   const releaseInfo = getReleaseInfo(movie);
 
-  const releaseDate = new Date(releaseInfo.release_date).toLocaleDateString("pt-BR", {
-    timeZone: "UTC",
-  });
+  const parsedReleaseDate = new Date(releaseInfo.release_date);
+  const releaseDate = Number.isNaN(parsedReleaseDate.getTime())
+    ? ""
+    : parsedReleaseDate.toLocaleDateString("pt-BR", { timeZone: "UTC" });
 
   const duration = Math.floor(movie.runtime / 60) + "h " + (movie.runtime % 60) + "m";
 

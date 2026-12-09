@@ -27,7 +27,7 @@ type ListItemProps = {
 
 function ListItem({ children }: ListItemProps) {
   return (
-    <li className="relative before:absolute before:top-1/2 before:left-2 before:hidden before:h-1 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-white sm:pl-5 sm:before:block">
+    <li className="relative before:absolute before:top-1/2 before:left-2 before:hidden before:h-1 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-white sm:pl-5 sm:before:block sm:first:pl-0 sm:first:before:hidden">
       {children}
     </li>
   );
@@ -124,10 +124,12 @@ function MovieDetails() {
                   </li>
                 )}
 
-                <ListItem>
-                  {movieData.releaseDate}
-                  {movieData.country ? ` (${movieData.country})` : ""}
-                </ListItem>
+                {movieData.releaseDate !== "" && (
+                  <ListItem>
+                    {movieData.releaseDate}
+                    {movieData.country ? ` (${movieData.country})` : ""}
+                  </ListItem>
+                )}
 
                 <ListItem>{movieData.genres.map((genre) => genre.name).join(", ")}</ListItem>
 
