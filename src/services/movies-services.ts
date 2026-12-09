@@ -81,7 +81,10 @@ export const movieReqSchema = z.object({
     results: z.array(
       z.object({
         key: z.string(),
+        site: z.string(),
         type: z.string(),
+        iso_639_1: z.string(),
+        official: z.boolean().optional(),
       }),
     ),
   }),
@@ -110,6 +113,7 @@ export const getMovieById = createServerFn({ method: "GET" })
     const query = {
       append_to_response: "recommendations,release_dates,credits,videos",
       language: "pt-BR",
+      include_video_language: "pt,en",
     };
 
     return toMovieDetails(await get(movieReqSchema, `movie/${id}`, query));

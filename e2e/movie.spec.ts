@@ -23,6 +23,7 @@ test("/550 is rendered on the server and shows the movie details", async ({ page
   await expect(page.locator("h2", { hasText: "Recomendações" })).toBeVisible();
   await expect(page.locator("main header strong", { hasText: "David Fincher" })).toBeVisible();
   await expect(page.locator("main header p", { hasText: "Diretor" })).toBeVisible();
+  await expect(page.locator('iframe[src^="https://www.youtube.com/embed/"]')).toHaveCount(1);
 });
 
 test("a recommendation link opens that movie", async ({ page }) => {

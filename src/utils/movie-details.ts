@@ -2,6 +2,7 @@ import type { FeaturedCrewMember } from "./featured-crew";
 import { selectFeaturedCrew } from "./featured-crew";
 import type { MovieReq } from "./release-info";
 import { getReleaseInfo } from "./release-info";
+import { selectTrailer } from "./trailer";
 
 export type MovieDetails = {
   id: number;
@@ -43,7 +44,7 @@ export function toMovieDetails(movie: MovieReq): MovieDetails {
     cast: movie.credits.cast.slice(0, 16),
     crew: selectFeaturedCrew(movie.credits.crew),
     recommendations: movie.recommendations.results.slice(0, 6),
-    trailerKey: movie.videos.results.find((item) => item.type === "Trailer")?.key ?? null,
+    trailerKey: selectTrailer(movie.videos.results),
     ageRestriction: releaseInfo.certification,
     country: releaseInfo.country,
     releaseDate,

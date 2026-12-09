@@ -43,8 +43,8 @@ function movieReq(overrides: Partial<MovieReq> = {}): MovieReq {
     },
     videos: {
       results: [
-        { key: "teaser", type: "Teaser" },
-        { key: "abc", type: "Trailer" },
+        { key: "teaser", site: "YouTube", type: "Teaser", iso_639_1: "pt", official: true },
+        { key: "abc", site: "YouTube", type: "Trailer", iso_639_1: "pt", official: true },
       ],
     },
     ...overrides,
