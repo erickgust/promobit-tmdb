@@ -66,6 +66,20 @@ test("selecting every genre narrows the grid to movies in all of them", async ({
   expect(await cards.count()).toBeLessThan(fullPage);
 });
 
+test("genres can be toggled with the keyboard", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+
+  const animation = page.getByRole("checkbox", { name: "Animação", exact: true });
+  await animation.focus();
+  await page.keyboard.press("Space");
+  await expect(animation).toBeChecked();
+
+  await page.keyboard.press("Space");
+  await expect(animation).not.toBeChecked();
+});
+
 test("a card opens the details page and the header link returns home", async ({ page }) => {
   await page.goto("/");
 

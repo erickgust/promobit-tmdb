@@ -24,7 +24,7 @@ export function MovieCard({ title, date, poster, id }: MovieCardProps) {
           />
         ) : (
           <div className="flex h-58 items-center justify-center rounded-sm bg-gray-100 sm:h-66">
-            <DefaultImage className="w-24 sm:w-28" aria-label="No poster available" />
+            <DefaultImage className="w-24 sm:w-28" aria-label="Pôster indisponível" />
           </div>
         )}
 

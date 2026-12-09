@@ -53,7 +53,7 @@ function ActorProfile(props: ActorProfileProps) {
         />
       ) : (
         <div className="flex h-66 items-center justify-center rounded-md bg-gray-100">
-          <DefaultImage className="w-24" aria-label="No actor image available" />
+          <DefaultImage className="w-24" aria-label="Foto indisponível" />
         </div>
       )}
 
@@ -104,7 +104,7 @@ function MovieDetails() {
           {movieData.posterPath ? (
             <img
               src={`https://image.tmdb.org/t/p/w600_and_h900_bestv2${movieData.posterPath}`}
-              alt="Poster"
+              alt={`Pôster de ${movieData.title}`}
               className="mx-auto my-9 w-44 max-w-sm rounded-lg object-cover object-center drop-shadow-md sm:my-0 sm:w-96"
             />
           ) : (

@@ -8,7 +8,7 @@ export function Header() {
         to="/"
         className="flex items-center justify-center bg-indigo-500 py-4 sm:justify-start sm:pl-28"
       >
-        <img src={logo} alt="Logo" />
+        <img src={logo} alt="TMDB, página inicial" />
       </Link>
     </header>
   );
