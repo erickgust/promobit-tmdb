@@ -26,5 +26,8 @@ dist-ssr
 .claude/settings.local.json
 plans/
 
+playwright-report/
+test-results/
+
 # Local Netlify folder
 .netlify

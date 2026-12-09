@@ -25,11 +25,12 @@ bun run format       # oxfmt, writes changes
 bun run format:check
 bun run type-check   # tsc --noEmit (TS 7)
 bun run test         # vitest unit tests (src/**/*.test.ts)
+bun run test:e2e     # playwright against a fresh build + vite preview (needs the token); BASE_URL=<url> to test a deployment
 bun run build        # type-check + vite build -> dist/client, dist/server
 bun run preview      # serve the production build locally
 ```
 
-Treat a change as done when `bun run format:check`, `bun run lint`, `bun run type-check`, `bun run test` and `bun run build` all pass. For changes that affect the UI or data loading, also check the production build with `bun run preview`: home grid and genre filter, a movie page, a recommendation link, a direct `/<id>` load, tab titles, and the error screen on `/abc`.
+Treat a change as done when `bun run format:check`, `bun run lint`, `bun run type-check`, `bun run test` and `bun run build` all pass. For changes that affect the UI or data loading, also run `bun run test:e2e`.
 
 A lefthook pre-commit hook (`lefthook.yml`) formats and lints the staged files (re-staging fixes), then type-checks the project and runs the unit tests. To skip the big oxfmt reformat in `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
@@ -59,6 +60,8 @@ src/
 netlify.toml            Netlify build and runtime settings (see Deploy)
 oxlint.config.ts        lint config extending @cloudflare/oxlint-config
 vitest.config.ts        unit test config (standalone, node environment, TZ pinned to America/Sao_Paulo)
+e2e/                    playwright end-to-end tests (real TMDB, structural checks)
+playwright.config.ts    playwright config (chromium; builds and previews locally unless BASE_URL is set)
 ```
 
 ## How to add things
@@ -80,7 +83,7 @@ Lint rules come from the shared `@cloudflare/oxlint-config` preset (extended in 
 
 - Don't add code comments; names and structure should explain the code
 - File names in kebab-case, components in PascalCase; route files follow the router's naming (`__root.tsx`, `$movieId.tsx`)
-- Named exports only (route files export `Route`); `vite.config.ts`, `vitest.config.ts`, `oxlint.config.ts` and `?react` SVG imports are the only default exports
+- Named exports only (route files export `Route`); `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `oxlint.config.ts` and `?react` SVG imports are the only default exports
 - Import with the `@/` alias (`@/components/...`), not long relative paths; use `import type` for type-only imports
 - Use `type` for props (`type XProps = {...}`) and `Array<T>` for array types
 - User-facing strings in pt-BR

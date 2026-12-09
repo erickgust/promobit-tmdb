@@ -1,0 +1,51 @@
+import { expect, test } from "@playwright/test";
+
+const hydrationErrors: Array<string> = [];
+
+test.beforeEach(({ page }) => {
+  hydrationErrors.length = 0;
+  page.on("console", (message) => hydrationErrors.push(message.text()));
+  page.on("pageerror", (error) => hydrationErrors.push(error.message));
+});
+
+test.afterEach(() => {
+  expect(hydrationErrors.filter((message) => /hydrat/i.test(message))).toEqual([]);
+});
+
+test("/550 is rendered on the server and shows the movie details", async ({ page, request }) => {
+  const html = await (await request.get("/550")).text();
+  expect(html).toMatch(/<title>Clube da Luta - TMDB<\/title>/);
+
+  await page.goto("/550");
+
+  await expect(page.locator("h1")).toHaveText("Clube da Luta");
+  await expect(page.locator("h2", { hasText: "Elenco" })).toBeVisible();
+  await expect(page.locator("h2", { hasText: "Recomendações" })).toBeVisible();
+});
+
+test("a recommendation link opens that movie", async ({ page }) => {
+  await page.goto("/550");
+
+  const recommendation = page
+    .locator("section:has(h2:has-text('Recomendações')) article a")
+    .first();
+  const title = await recommendation.locator("strong").innerText();
+  await recommendation.click();
+
+  await expect(page.locator("h1")).toHaveText(title);
+});
+
+for (const path of ["/abc", "/999999999"]) {
+  test(`${path} shows the error screen`, async ({ page }) => {
+    await page.goto(path);
+
+    await expect(page.getByText("Ocorreu um erro!")).toBeVisible();
+    await expect(page).toHaveTitle("Início - TMDB");
+  });
+}
+
+test("an unknown nested route shows the error screen", async ({ page }) => {
+  await page.goto("/foo/bar");
+
+  await expect(page.getByText("Ocorreu um erro!")).toBeVisible();
+});

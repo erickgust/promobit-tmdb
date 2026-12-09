@@ -12,7 +12,8 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "type-check": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.7",
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@cloudflare/oxlint-config": "0.2.0",
     "@netlify/vite-plugin-tanstack-start": "1.4.0",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/eslint-plugin-query": "5.108.7",
     "@types/node": "24.19.4",
