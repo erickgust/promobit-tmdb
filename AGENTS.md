@@ -4,17 +4,20 @@ A server-rendered React app for browsing TMDB movies. You can filter popular mov
 
 ## Stack
 
-- TanStack Start (SSR) with TanStack Router (file-based routes) and TanStack Query 5, on React 19 and Vite 8
-- TypeScript 7 (strict). `tsc` is TS 7 (installed as `@typescript/native`); the `typescript` package is aliased to TS 6 only because some build tools still need the TS programmatic API, which TS 7 lacks. That alias (`@typescript/typescript6`) loads the TS 6 compiler from `@typescript/old`, pinned exactly in `devDependencies`; bump both together.
-- Zod validates every API response and every server function input
+- TanStack Start (SSR) with TanStack Router (file-based routes) and TanStack Query 5, on React 19 (`StrictMode` in `__root.tsx`) and Vite 8
+- Runs on Node 24 in production (Netlify). Keep `@types/node` on the same major as `NODE_VERSION` in `netlify.toml`.
+- TypeScript 7 (strict). `tsc` is TS 7 (installed as `@typescript/native`); the `typescript` package is aliased to TS 6 only because some build tools still need the TS programmatic API, which TS 7 lacks. That alias (`@typescript/typescript6`) loads the TS 6 compiler from `@typescript/old`, pinned exactly in `devDependencies`; bump both together. Don't "upgrade" `@typescript/old` to 7.
+- Zod 4 validates every API response and every server function input. Use `z.ZodType`, not the deprecated `z.ZodSchema`.
 - Tailwind CSS 4 is the only styling; there are no CSS modules or CSS-in-JS. Config is CSS-first in `src/index.css` (no `tailwind.config`); the default spacing scale covers sizes like `w-39`. oxfmt sorts class names.
+- No date library: format dates with `Intl.DateTimeFormat` (see `movie-card.tsx`), with `timeZone: "UTC"` so server and browser render the same text.
 - SVGs are imported as components through `vite-plugin-svgr` (`import Icon from "@/assets/icons/x.svg?react"`), or as URLs for `<img src>` with a plain import (`import logo from "@/assets/icons/tmdb.svg"`)
 - Package manager: **bun** (`bun.lock`). Don't use npm or yarn. Keep `BUN_VERSION` in `netlify.toml` at or above the Bun that wrote `bun.lock`: an older Bun can't read it, silently re-resolves dependencies and breaks the TypeScript alias.
+- Dependencies are pinned to exact versions; add new ones with `bun add --exact`.
 
 ## Commands
 
 ```sh
-bun install
+bun install          # also installs the lefthook git hooks
 bun run dev          # Vite dev server with SSR (Netlify emulation, edge functions off)
 bun run lint         # oxlint with @cloudflare/oxlint-config, type-aware, plus tanstack query exhaustive-deps
 bun run lint:fix
@@ -25,11 +28,17 @@ bun run build        # type-check + vite build -> dist/client, dist/server
 bun run preview      # serve the production build locally
 ```
 
-There is no test suite. Treat a change as done when `bun run format:check`, `bun run lint`, `bun run type-check` and `bun run build` all pass. A lefthook pre-commit hook (`lefthook.yml`) formats and lints the staged files (re-staging fixes), then type-checks the project.
+There is no test suite. Treat a change as done when `bun run format:check`, `bun run lint`, `bun run type-check` and `bun run build` all pass. For changes that affect the UI or data loading, also check the production build with `bun run preview`: home grid and genre filter, a movie page, a recommendation link, a direct `/<id>` load, tab titles, and the error screen on `/abc`.
+
+A lefthook pre-commit hook (`lefthook.yml`) formats and lints the staged files (re-staging fixes), then type-checks the project. To skip the big oxfmt reformat in `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
 ## Environment
 
 Put `TMDB_API_READ_TOKEN` in `.env.local` (gitignored); `.env.example` shows the format. The value is a TMDB **API Read Access Token**, sent as `Authorization: Bearer`, not the v3 API key. It is read only on the server (`process.env` inside `src/utils/http.ts`). Never give it a `VITE_` prefix, which would ship it to the browser, and never commit it.
+
+## Deploy
+
+Netlify builds from `main` using `netlify.toml` (`bun run build`, publish `dist/client`, `NODE_VERSION`, `BUN_VERSION`); values there override the Netlify UI. Pages render in a Netlify function via `@netlify/vite-plugin-tanstack-start`. `TMDB_API_READ_TOKEN` must be set in the Netlify site's environment variables. TMDB failures are logged as `TMDB request failed: ...` in the function logs.
 
 ## Layout
 
@@ -41,31 +50,35 @@ src/
     __root.tsx          HTML shell, <head> defaults, Header, not-found screen
     index.tsx           "/": genre filter + movie grid
     $movieId.tsx        "/$movieId": movie details
-  components/           presentational components
+  components/           presentational components; error-screen.tsx is the shared error page
   services/             Zod schemas + TMDB calls as server functions (createServerFn)
   utils/http.ts         get(schema, path, query): server-only fetch + Bearer auth + zod parse
   assets/icons/         SVGs
-netlify.toml            Netlify build (SSR via @netlify/vite-plugin-tanstack-start); pins NODE_VERSION (production Node, keep `@types/node` on the same major) and BUN_VERSION
+netlify.toml            Netlify build and runtime settings (see Deploy)
+oxlint.config.ts        lint config extending @cloudflare/oxlint-config
 ```
 
 ## How to add things
 
 - **New TMDB endpoint:** in `src/services/*-services.ts`, define a Zod response schema and export a `createServerFn({ method: "GET" })` whose handler calls `get(schema, path, query)`. Validate any input with `.validator(zodSchema)`; callers pass it as `fn({ data })`. Pass `language: "pt-BR"` in the query, as the existing calls do. Derive types with `z.infer`; don't hand-write response types.
+- **Server-only code:** `src/utils/http.ts` imports `@tanstack/react-start/server-only`, so importing it from client code fails the build. Call TMDB only through server functions, and add that import to any new module that must never reach the browser.
 - **Data for a route:** define a `queryOptions(...)` helper in the route file with a `queryKey` that includes every variable the `queryFn` uses (oxlint enforces this) and an explicit `staleTime`. Prefetch it in the route's `loader` with `context.queryClient.ensureQueryData(...)` and read it in the component with `useSuspenseQuery`, so the page is rendered on the server. Use `useQuery` only for data that changes with client state (like the genre filter).
-- **Page title and meta:** set them in the route's `head()`; `loaderData` is available there.
-- **Errors and loading:** use the route's `errorComponent` / `pendingComponent`. `ErrorScreen` is the shared error page.
+- **Page title and meta:** set them in the route's `head()`; `loaderData` is available there but is `undefined` when the loader fails, so return `{}` then and let the root's default title apply.
+- **Errors and loading:** use the route's `errorComponent` / `pendingComponent`. `ErrorScreen` is the shared error page. The router waits 1s before showing a `pendingComponent` unless the route sets `pendingMs` (the movie page uses `pendingMs: 0`).
 - **Images:** build URLs from `https://image.tmdb.org/t/p/<size><path>`. `poster_path` and `profile_path` can be null, so handle that case (see `ActorProfile` in `routes/$movieId.tsx`).
 - **Routes:** add a file under `src/routes/` (`$param` for path params); the route tree regenerates on `bun run dev` or `bun run build`.
 
 ## Code style
 
 oxfmt owns formatting with its defaults (semicolons, double quotes, trailing commas); don't format by hand, run `bun run format`. Configs: `.oxfmtrc.json`, `oxlint.config.ts`.
-Lint rules come from the shared `@cloudflare/oxlint-config` preset (extended in `oxlint.config.ts`, which needs Node 22.18+). Linting is type-aware through `tsrs` (a Rust port of TS 7.1), so `tsconfig.json` must stay TS 7-compatible (no `baseUrl`, `moduleResolution: "bundler"`). Turn a preset rule off only with a reason next to it in `oxlint.config.ts`.
 
+Lint rules come from the shared `@cloudflare/oxlint-config` preset (extended in `oxlint.config.ts`, which needs Node 22.18+). Linting is type-aware through `tsrs` (a Rust port of TS 7.1), so `tsconfig.json` must stay TS 7-compatible (no `baseUrl`, `moduleResolution: "bundler"`). Every preset rule is on; `no-console` is off only in `src/utils/http.ts`, which logs TMDB failures on purpose. Prefer fixing code over turning a rule off; if a rule must go off, scope it to the files that need it and explain why in the commit message.
+
+- Don't add code comments; names and structure should explain the code
 - File names in kebab-case, components in PascalCase; route files follow the router's naming (`__root.tsx`, `$movieId.tsx`)
-- Named exports only (route files export `Route`); `vite.config.ts` and `?react` SVG imports are the only default exports
-- Import with the `@/` alias (`@/components/...`), not long relative paths
-- Use `type` for props (`type XProps = {...}`)
+- Named exports only (route files export `Route`); `vite.config.ts`, `oxlint.config.ts` and `?react` SVG imports are the only default exports
+- Import with the `@/` alias (`@/components/...`), not long relative paths; use `import type` for type-only imports
+- Use `type` for props (`type XProps = {...}`) and `Array<T>` for array types
 - User-facing strings in pt-BR
 
 ## Commits
