@@ -8,6 +8,7 @@ import { MovieCard } from "@/components/movie-card";
 import { Spinner } from "@/components/spinner";
 import type { creditsSchema } from "@/services/movies-services";
 import { getMovieById } from "@/services/movies-services";
+import { selectFeaturedCrew } from "@/utils/featured-crew";
 import { getReleaseInfo } from "@/utils/release-info";
 
 type CrewInfoProps = {
@@ -151,7 +152,7 @@ function MovieDetails() {
   const { data: movieData } = useSuspenseQuery(movieQueryOptions(movieId));
 
   const topCast = movieData.credits.cast.slice(0, 16);
-  const topCrewMembers = movieData.credits.crew.slice(0, 5);
+  const featuredCrew = selectFeaturedCrew(movieData.credits.crew);
   const hasRecommendations = movieData.recommendations.length > 0;
 
   return (
@@ -200,15 +201,13 @@ function MovieDetails() {
                 <p className="text-base">{movieData.overview}</p>
               </div>
 
-              <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-6">
-                {topCrewMembers?.map((crewMember) => (
-                  <CrewInfo
-                    key={crewMember.id + crewMember.job}
-                    name={crewMember.name}
-                    role={crewMember.job}
-                  />
-                ))}
-              </div>
+              {featuredCrew.length > 0 && (
+                <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-6">
+                  {featuredCrew.map((crewMember) => (
+                    <CrewInfo key={crewMember.id} name={crewMember.name} role={crewMember.roles} />
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

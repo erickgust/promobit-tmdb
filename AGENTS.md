@@ -87,7 +87,7 @@ playwright.config.ts    playwright config (chromium; builds and previews locally
 - Never reach the network from a unit test: stub `fetch` with `vi.stubGlobal` and the token with `vi.stubEnv`, and undo them in `afterEach` (see `src/utils/http.test.ts`).
 - `TZ` is pinned to `America/Sao_Paulo` in tests, so a date formatted without `timeZone: "UTC"` fails instead of passing on a UTC machine.
 - The lint preset (`@nkzw/no-instanceof`) rejects checks like `error instanceof z.ZodError`; assert error types with `await expect(promise).rejects.toBeInstanceOf(z.ZodError)`.
-- **End-to-end tests** (`e2e/*.spec.ts`, Playwright, Chromium) hit the real TMDB API, so assert structure (counts, presence, whether the whole grid changed), never which movie appears. The only fixed content is `/550` → "Clube da Luta". Each spec fails on hydration errors in the console.
+- **End-to-end tests** (`e2e/*.spec.ts`, Playwright, Chromium) hit the real TMDB API, so assert structure (counts, presence, whether the whole grid changed), never which movie appears. The only fixed content is `/550`: title "Clube da Luta", director "David Fincher" and a YouTube trailer. Each spec fails on hydration errors in the console.
 - Locally, `bun run test:e2e` builds and previews the app and needs the token in `.env.local`; in CI the build step runs first and Playwright only previews.
 - Fix bugs test-first: write a test that fails for the bug, then the fix.
 
