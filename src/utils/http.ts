@@ -4,7 +4,7 @@ import type { z } from "zod";
 const baseUrl = "https://api.themoviedb.org/3/";
 
 export async function get<T>(
-  zodSchema: z.ZodSchema<T>,
+  zodSchema: z.ZodType<T>,
   path: string,
   query: Record<string, string> = {},
 ): Promise<T> {
