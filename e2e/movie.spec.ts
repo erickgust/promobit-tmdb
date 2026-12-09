@@ -44,6 +44,7 @@ for (const path of ["/abc", "/999999999"]) {
 
     expect(response?.status()).toBe(404);
     await expect(page.getByText("Ocorreu um erro!")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Tentar novamente" })).toHaveCount(0);
     await expect(page).toHaveTitle("Início - TMDB");
   });
 }
@@ -81,4 +82,23 @@ test("/550 defers the trailer and recommendation posters", async ({ page }) => {
   const poster = page.locator("section:has(h2:has-text('Recomendações')) article img").first();
   await expect(poster).toHaveAttribute("loading", "lazy");
   await expect(poster).toHaveAttribute("srcset", / 342w/);
+});
+
+test("a movie that failed to load can be retried", async ({ page }) => {
+  await page.goto("/");
+  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+
+  await page.route(
+    (url) => url.pathname.includes("_serverFn"),
+    (route) => route.fulfill({ status: 500, body: "" }),
+  );
+  await page.locator("main article a").first().click();
+
+  const retry = page.getByRole("button", { name: "Tentar novamente" });
+  await expect(retry).toBeVisible();
+
+  await page.unrouteAll();
+  await retry.click();
+
+  await expect(page.locator("h2", { hasText: "Elenco" })).toBeVisible();
 });

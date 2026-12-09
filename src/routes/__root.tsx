@@ -24,7 +24,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
   }),
   shellComponent: RootDocument,
-  notFoundComponent: ErrorScreen,
+  notFoundComponent: () => <ErrorScreen />,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {

@@ -1,5 +1,5 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
 import DefaultImage from "@/assets/icons/default.svg?react";
 import { CircularProgress } from "@/components/circular-progress";
 import { ErrorScreen } from "@/components/error-screen";
@@ -86,8 +86,14 @@ export const Route = createFileRoute("/$movieId")({
   component: MovieDetails,
   pendingComponent: MovieDetailsPending,
   pendingMs: 0,
-  errorComponent: ErrorScreen,
+  errorComponent: MovieError,
 });
+
+function MovieError() {
+  const router = useRouter();
+
+  return <ErrorScreen onRetry={() => void router.invalidate()} />;
+}
 
 function MovieDetailsPending() {
   return (
