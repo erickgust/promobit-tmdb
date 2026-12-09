@@ -31,14 +31,14 @@ test("genre filter requests movies through server functions only", async ({ page
 
   await page.goto("/");
 
-  const firstTitle = page.locator("main article strong").first();
-  await expect(firstTitle).not.toBeEmpty();
-  const initialTitle = await firstTitle.innerText();
+  const titles = page.locator("main article strong");
+  await expect.poll(() => titles.count()).toBeGreaterThan(5);
+  const initialTitles = await titles.allTextContents();
 
   await page.locator("nav ul li label", { hasText: "Animação" }).click();
   await page.locator("nav ul li label", { hasText: "Comédia" }).click();
 
-  await expect(firstTitle).not.toHaveText(initialTitle);
+  await expect.poll(() => titles.allTextContents()).not.toEqual(initialTitles);
   expect(requestUrls.length).toBeGreaterThan(0);
   for (const url of requestUrls) {
     expect(url).toContain("_serverFn");
@@ -48,7 +48,7 @@ test("genre filter requests movies through server functions only", async ({ page
   await page.locator("nav ul li label", { hasText: "Animação" }).click();
   await page.locator("nav ul li label", { hasText: "Comédia" }).click();
 
-  await expect(firstTitle).toHaveText(initialTitle);
+  await expect.poll(() => titles.allTextContents()).toEqual(initialTitles);
 });
 
 test("a card opens the details page and the header link returns home", async ({ page }) => {
