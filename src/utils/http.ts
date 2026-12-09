@@ -1,5 +1,5 @@
 import "@tanstack/react-start/server-only";
-import { z } from "zod";
+import type { z } from "zod";
 
 const baseUrl = "https://api.themoviedb.org/3/";
 
@@ -32,7 +32,7 @@ export async function get<T>(
     throw new Error(response.statusText);
   }
 
-  const data = await response.json();
+  const data: unknown = await response.json();
 
   return zodSchema.parse(data);
 }

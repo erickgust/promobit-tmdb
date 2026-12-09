@@ -1,9 +1,9 @@
-import { GenreList } from "@/services/genres-services";
+import type { GenreList } from "@/services/genres-services";
 import { GenreItem } from "./genre-item";
 
 type GenresProps = {
   genres: GenreList;
-  selectedGenres: number[];
+  selectedGenres: Array<number>;
   onSelectedGenre: (id: number) => void;
 };
 

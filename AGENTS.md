@@ -16,7 +16,7 @@ A server-rendered React app for browsing TMDB movies. You can filter popular mov
 ```sh
 bun install
 bun run dev          # Vite dev server with SSR (Netlify emulation, edge functions off)
-bun run lint         # oxlint, type-aware (react, import, tanstack query exhaustive-deps)
+bun run lint         # oxlint with @cloudflare/oxlint-config, type-aware, plus tanstack query exhaustive-deps
 bun run lint:fix
 bun run format       # oxfmt, writes changes
 bun run format:check
@@ -59,8 +59,8 @@ netlify.toml            Netlify build (SSR via @netlify/vite-plugin-tanstack-sta
 
 ## Code style
 
-oxfmt owns formatting with its defaults (semicolons, double quotes, trailing commas); don't format by hand, run `bun run format`. Configs: `.oxfmtrc.json`, `.oxlintrc.json`.
-Linting is type-aware (`oxlint-tsgolint`, built on TS 7), so `tsconfig.json` must stay TS 7-compatible (no `baseUrl`, `moduleResolution: "bundler"`).
+oxfmt owns formatting with its defaults (semicolons, double quotes, trailing commas); don't format by hand, run `bun run format`. Configs: `.oxfmtrc.json`, `oxlint.config.ts`.
+Lint rules come from the shared `@cloudflare/oxlint-config` preset (extended in `oxlint.config.ts`, which needs Node 22.18+). Linting is type-aware through `tsrs` (a Rust port of TS 7.1), so `tsconfig.json` must stay TS 7-compatible (no `baseUrl`, `moduleResolution: "bundler"`). Turn a preset rule off only with a reason next to it in `oxlint.config.ts`.
 
 - File names in kebab-case, components in PascalCase; route files follow the router's naming (`__root.tsx`, `$movieId.tsx`)
 - Named exports only (route files export `Route`); `vite.config.ts` and `?react` SVG imports are the only default exports

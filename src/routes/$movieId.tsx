@@ -1,12 +1,13 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
+import type { z } from "zod";
 import DefaultImage from "@/assets/icons/default.svg?react";
 import { CircularProgress } from "@/components/circular-progress";
 import { ErrorScreen } from "@/components/error-screen";
 import { MovieCard } from "@/components/movie-card";
 import { Spinner } from "@/components/spinner";
-import { creditsSchema, getMovieById, movieReqSchema } from "@/services/movies-services";
+import type { creditsSchema, movieReqSchema } from "@/services/movies-services";
+import { getMovieById } from "@/services/movies-services";
 
 type CrewInfoProps = {
   name: string;
@@ -70,19 +71,19 @@ type MovieReq = z.infer<typeof movieReqSchema>;
 
 type Movie = {
   id: number;
-  genres: {
+  genres: Array<{
     id: number;
     name: string;
-  }[];
+  }>;
   title: string;
   overview: string;
   posterPath: string;
-  recommendations: {
+  recommendations: Array<{
     id: number;
     title: string;
     poster_path: string | null;
     release_date: string;
-  }[];
+  }>;
   credits: z.infer<typeof creditsSchema>;
   trailer?: {
     key: string;
@@ -121,7 +122,7 @@ function getReleaseInfo(movie: MovieReq) {
 function movieQueryOptions(movieId: string) {
   return queryOptions({
     queryKey: ["movie", movieId],
-    queryFn: async () => {
+    queryFn: async (): Promise<Movie> => {
       const movie = await getMovieById({ data: movieId });
 
       const releaseInfo = getReleaseInfo(movie);
@@ -146,7 +147,7 @@ function movieQueryOptions(movieId: string) {
         releaseDate,
         duration,
         userRating: Math.round(movie.vote_average * 10),
-      } as Movie;
+      };
     },
     staleTime: 1000 * 60 * 60 * 24,
   });

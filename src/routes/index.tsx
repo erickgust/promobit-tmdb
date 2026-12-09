@@ -15,7 +15,7 @@ function genresQueryOptions() {
   });
 }
 
-function moviesQueryOptions(genres: number[]) {
+function moviesQueryOptions(genres: Array<number>) {
   return queryOptions({
     queryKey: ["movies", genres],
     queryFn: () => listMovies({ data: genres }),
@@ -38,7 +38,7 @@ function MoviesError() {
 }
 
 function Home() {
-  const [selectedGenres, setSelectedGenres] = useState<number[]>([]);
+  const [selectedGenres, setSelectedGenres] = useState<Array<number>>([]);
 
   const { data, isError, isPending } = useQuery(moviesQueryOptions(selectedGenres));
   const { data: genresData } = useSuspenseQuery(genresQueryOptions());
