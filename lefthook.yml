@@ -3,7 +3,7 @@ pre-commit:
   commands:
     format:
       glob: "*.{js,ts,tsx,json,jsonc,css,md,yml,yaml}"
-      run: bunx oxfmt {staged_files}
+      run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
     lint:
       glob: "*.{js,ts,tsx}"
