@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      HAS_TMDB_TOKEN: ${{ secrets.TMDB_API_READ_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run format:check
+      - run: bun run lint
+      - run: bun run type-check
+      - run: bun run test
+      - run: bun run build
+      - if: env.HAS_TMDB_TOKEN == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - if: env.HAS_TMDB_TOKEN == 'true'
+        run: bunx playwright install --with-deps chromium
+      - if: env.HAS_TMDB_TOKEN == 'true'
+        run: bun run test:e2e
+        env:
+          TMDB_API_READ_TOKEN: ${{ secrets.TMDB_API_READ_TOKEN }}
+      - if: failure() && env.HAS_TMDB_TOKEN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+      - if: env.HAS_TMDB_TOKEN != 'true'
+        run: 'echo "::notice::E2E skipped: TMDB_API_READ_TOKEN secret not available"'

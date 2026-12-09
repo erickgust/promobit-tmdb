@@ -42,6 +42,10 @@ Put `TMDB_API_READ_TOKEN` in `.env.local` (gitignored); `.env.example` shows the
 
 Netlify builds from `main` using `netlify.toml` (`bun run build`, publish `dist/client`, `NODE_VERSION`, `BUN_VERSION`); values there override the Netlify UI. Pages render in a Netlify function via `@netlify/vite-plugin-tanstack-start`. `TMDB_API_READ_TOKEN` must be set in the Netlify site's environment variables. TMDB failures are logged as `TMDB request failed: ...` in the function logs.
 
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on pushes and PRs to `main`, with Node 24 and Bun 1.4.4. It runs the format check, lint, type-check, unit tests and build, then the end-to-end tests. The end-to-end tests need the `TMDB_API_READ_TOKEN` repository secret and are skipped (with a notice) without it, for example on fork PRs. A failed end-to-end run uploads the `playwright-report` artifact.
+
 ## Layout
 
 ```
@@ -57,6 +61,7 @@ src/
   utils/http.ts         get(schema, path, query): server-only fetch + Bearer auth + zod parse
   utils/*.ts            pure helpers, each with a *.test.ts beside it
   assets/icons/         SVGs
+.github/workflows/ci.yml  GitHub Actions: checks, unit tests, build, end-to-end tests (see CI)
 netlify.toml            Netlify build and runtime settings (see Deploy)
 oxlint.config.ts        lint config extending @cloudflare/oxlint-config
 vitest.config.ts        unit test config (standalone, node environment, TZ pinned to America/Sao_Paulo)
