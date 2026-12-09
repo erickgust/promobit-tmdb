@@ -6,8 +6,9 @@ import { CircularProgress } from "@/components/circular-progress";
 import { ErrorScreen } from "@/components/error-screen";
 import { MovieCard } from "@/components/movie-card";
 import { Spinner } from "@/components/spinner";
-import type { creditsSchema, movieReqSchema } from "@/services/movies-services";
+import type { creditsSchema } from "@/services/movies-services";
 import { getMovieById } from "@/services/movies-services";
+import { getReleaseInfo } from "@/utils/release-info";
 
 type CrewInfoProps = {
   name: string;
@@ -67,8 +68,6 @@ function ActorProfile(props: ActorProfileProps) {
   );
 }
 
-type MovieReq = z.infer<typeof movieReqSchema>;
-
 type Movie = {
   id: number;
   genres: Array<{
@@ -94,30 +93,6 @@ type Movie = {
   duration: string;
   userRating: number;
 };
-
-function getReleaseInfo(movie: MovieReq) {
-  const brReleaseExists = movie.release_dates.results.find((item) => item.iso_3166_1 === "BR");
-
-  const originalCountry = movie.production_countries[0].iso_3166_1;
-
-  const originalCountryExists = movie.release_dates.results.find(
-    (item) => item.iso_3166_1 === originalCountry,
-  );
-
-  if (brReleaseExists) {
-    return { ...brReleaseExists.release_dates[0], country: "BR" };
-  }
-
-  if (originalCountryExists) {
-    return {
-      ...originalCountryExists.release_dates[0],
-      release_date: movie.release_date,
-      country: originalCountry,
-    };
-  }
-
-  return { certification: "L", release_date: movie.release_date, country: originalCountry };
-}
 
 function movieQueryOptions(movieId: string) {
   return queryOptions({
