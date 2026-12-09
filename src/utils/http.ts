@@ -1,3 +1,4 @@
+import "@tanstack/react-start/server-only";
 import { z } from "zod";
 
 const baseUrl = "https://api.themoviedb.org/3/";
