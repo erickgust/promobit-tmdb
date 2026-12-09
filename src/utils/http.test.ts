@@ -1,0 +1,63 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { get } from "@/utils/http";
+
+const schema = z.object({ genres: z.array(z.unknown()) });
+
+describe("get", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+  let errorSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("throws and logs when the token is missing", async () => {
+    vi.stubEnv("TMDB_API_READ_TOKEN", "");
+
+    await expect(get(schema, "genre/movie/list")).rejects.toThrow("TMDB_API_READ_TOKEN is not set");
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith("TMDB request failed: TMDB_API_READ_TOKEN is not set");
+  });
+
+  it("requests the url with the bearer token and returns the parsed body", async () => {
+    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
+    fetchMock.mockResolvedValue(Response.json({ genres: [] }));
+
+    const result = await get(schema, "genre/movie/list", { language: "pt-BR" });
+
+    expect(result).toEqual({ genres: [] });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toBe(
+      "https://api.themoviedb.org/3/genre/movie/list?language=pt-BR",
+    );
+    expect(fetchMock.mock.calls[0][1]).toEqual({
+      headers: { Authorization: "Bearer test-token" },
+    });
+  });
+
+  it("throws and logs on an HTTP error", async () => {
+    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
+    fetchMock.mockResolvedValue(new Response(null, { status: 401 }));
+
+    await expect(get(schema, "genre/movie/list")).rejects.toThrow();
+
+    expect(errorSpy).toHaveBeenCalledWith("TMDB request failed: HTTP 401 for genre/movie/list");
+  });
+
+  it("rejects with a ZodError when the body does not match the schema", async () => {
+    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
+    fetchMock.mockResolvedValue(Response.json({ genres: "nope" }));
+
+    await expect(get(schema, "genre/movie/list")).rejects.toBeInstanceOf(z.ZodError);
+  });
+});
