@@ -5,13 +5,13 @@ A server-rendered React app for browsing TMDB movies. You can filter popular mov
 ## Stack
 
 - TanStack Start (SSR) with TanStack Router (file-based routes) and TanStack Query 5, on React 19 (`StrictMode` in `__root.tsx`) and Vite 8
-- Runs on Node 24 in production (Netlify). Keep `@types/node` on the same major as `NODE_VERSION` in `netlify.toml`.
+- Runs on Node 24 in production (Netlify). Keep `NODE_VERSION` in `netlify.toml`, `node-version` in `.github/workflows/ci.yml` and the `@types/node` major in step.
 - TypeScript 7 (strict). `tsc` is TS 7 (installed as `@typescript/native`); the `typescript` package is aliased to TS 6 only because some build tools still need the TS programmatic API, which TS 7 lacks. That alias (`@typescript/typescript6`) loads the TS 6 compiler from `@typescript/old`, pinned exactly in `devDependencies`; bump both together. Don't "upgrade" `@typescript/old` to 7.
 - Zod 4 validates every API response and every server function input. Use `z.ZodType`, not the deprecated `z.ZodSchema`.
 - Tailwind CSS 4 is the only styling; there are no CSS modules or CSS-in-JS. Config is CSS-first in `src/index.css` (no `tailwind.config`); the default spacing scale covers sizes like `w-39`. oxfmt sorts class names.
-- No date library: format dates with `Intl.DateTimeFormat` (see `movie-card.tsx`), with `timeZone: "UTC"` so server and browser render the same text.
+- No date library: format dates with `Intl.DateTimeFormat` (see `src/utils/format-date.ts`), with `timeZone: "UTC"` so server and browser render the same text.
 - SVGs are imported as components through `vite-plugin-svgr` (`import Icon from "@/assets/icons/x.svg?react"`), or as URLs for `<img src>` with a plain import (`import logo from "@/assets/icons/tmdb.svg"`)
-- Package manager: **bun** (`bun.lock`). Don't use npm or yarn. Keep `BUN_VERSION` in `netlify.toml` at or above the Bun that wrote `bun.lock`: an older Bun can't read it, silently re-resolves dependencies and breaks the TypeScript alias.
+- Package manager: **bun** (`bun.lock`). Don't use npm or yarn. Keep `BUN_VERSION` in `netlify.toml` and `bun-version` in `.github/workflows/ci.yml` at or above the Bun that wrote `bun.lock`: an older Bun can't read it, silently re-resolves dependencies and breaks the TypeScript alias.
 - Dependencies are pinned to exact versions; add new ones with `bun add --exact`.
 
 ## Commands
@@ -36,7 +36,7 @@ A lefthook pre-commit hook (`lefthook.yml`) formats and lints the staged files (
 
 ## Environment
 
-Put `TMDB_API_READ_TOKEN` in `.env.local` (gitignored); `.env.example` shows the format. The value is a TMDB **API Read Access Token**, sent as `Authorization: Bearer`, not the v3 API key. It is read only on the server (`process.env` inside `src/utils/http.ts`). Never give it a `VITE_` prefix, which would ship it to the browser, and never commit it.
+Put `TMDB_API_READ_TOKEN` in `.env.local` (gitignored); `.env.example` shows the format. The value is a TMDB **API Read Access Token**, sent as `Authorization: Bearer`, not the v3 API key. It is read only on the server (`process.env` inside `src/utils/http.ts`). Never give it a `VITE_` prefix, which would ship it to the browser, and never commit it. The token lives in three places: `.env.local`, the Netlify site's environment variables and the GitHub repository secret; when rotating it, update all three.
 
 ## Deploy
 
@@ -76,9 +76,20 @@ playwright.config.ts    playwright config (chromium; builds and previews locally
 - **Data for a route:** define a `queryOptions(...)` helper in the route file with a `queryKey` that includes every variable the `queryFn` uses (oxlint enforces this) and an explicit `staleTime`. Prefetch it in the route's `loader` with `context.queryClient.ensureQueryData(...)` and read it in the component with `useSuspenseQuery`, so the page is rendered on the server. Use `useQuery` only for data that changes with client state (like the genre filter).
 - **Page title and meta:** set them in the route's `head()`; `loaderData` is available there but is `undefined` when the loader fails, so return `{}` then and let the root's default title apply.
 - **Errors and loading:** use the route's `errorComponent` / `pendingComponent`. `ErrorScreen` is the shared error page. The router waits 1s before showing a `pendingComponent` unless the route sets `pendingMs` (the movie page uses `pendingMs: 0`).
-- **Images:** build URLs from `https://image.tmdb.org/t/p/<size><path>`. `poster_path` and `profile_path` can be null, so handle that case (see `ActorProfile` in `routes/$movieId.tsx`).
+- **Images:** build URLs from `https://image.tmdb.org/t/p/<size><path>`. `poster_path` and `profile_path` can be null, so handle that case with the `default.svg` placeholder (see `ActorProfile` and the poster in `routes/$movieId.tsx`).
 - **Testable logic:** put pure functions in `src/utils/<name>.ts` with a `<name>.test.ts` beside it; keep components and route files free of logic worth testing.
 - **Routes:** add a file under `src/routes/` (`$param` for path params); the route tree regenerates on `bun run dev` or `bun run build`.
+
+## Tests
+
+- **Unit tests** use Vitest (`bun run test`; never `bun test`, which is Bun's own runner). They run in a Node environment from the standalone `vitest.config.ts`, with no DOM and no component tests. Logic worth testing lives in `src/utils/` (see "How to add things").
+- Server modules import fine under plain Vitest: `@tanstack/react-start/server-only` is an empty module and `createServerFn` runs without the Start compiler, so no Start plugin is needed in the Vitest config.
+- Never reach the network from a unit test: stub `fetch` with `vi.stubGlobal` and the token with `vi.stubEnv`, and undo them in `afterEach` (see `src/utils/http.test.ts`).
+- `TZ` is pinned to `America/Sao_Paulo` in tests, so a date formatted without `timeZone: "UTC"` fails instead of passing on a UTC machine.
+- The lint preset (`@nkzw/no-instanceof`) rejects checks like `error instanceof z.ZodError`; assert error types with `await expect(promise).rejects.toBeInstanceOf(z.ZodError)`.
+- **End-to-end tests** (`e2e/*.spec.ts`, Playwright, Chromium) hit the real TMDB API, so assert structure (counts, presence, whether the whole grid changed), never which movie appears. The only fixed content is `/550` → "Clube da Luta". Each spec fails on hydration errors in the console.
+- Locally, `bun run test:e2e` builds and previews the app and needs the token in `.env.local`; in CI the build step runs first and Playwright only previews.
+- Fix bugs test-first: write a test that fails for the bug, then the fix.
 
 ## Code style
 
