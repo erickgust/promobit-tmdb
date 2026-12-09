@@ -34,7 +34,13 @@ export function toMovieDetails(movie: MovieReq): MovieDetails {
     ? ""
     : parsedReleaseDate.toLocaleDateString("pt-BR", { timeZone: "UTC" });
 
-  const duration = Math.floor(movie.runtime / 60) + "h " + (movie.runtime % 60) + "m";
+  const { runtime } = movie;
+  let duration = `${Math.floor(runtime / 60)}h ${runtime % 60}m`;
+  if (runtime <= 0) {
+    duration = "";
+  } else if (runtime < 60) {
+    duration = `${runtime}m`;
+  }
 
   return {
     id: movie.id,

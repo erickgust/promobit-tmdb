@@ -91,6 +91,14 @@ describe("toMovieDetails", () => {
     expect(toMovieDetails(movie).releaseDate).toBe("");
   });
 
+  it("has no duration when TMDB has no runtime", () => {
+    expect(toMovieDetails(movieReq({ runtime: 0 })).duration).toBe("");
+  });
+
+  it("shows only minutes under an hour", () => {
+    expect(toMovieDetails(movieReq({ runtime: 45 })).duration).toBe("45m");
+  });
+
   it("picks the trailer key or null", () => {
     expect(toMovieDetails(movieReq()).trailerKey).toBe("abc");
     expect(toMovieDetails(movieReq({ videos: { results: [] } })).trailerKey).toBeNull();

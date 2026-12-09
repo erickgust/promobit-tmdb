@@ -136,9 +136,11 @@ function MovieDetails() {
                   </ListItem>
                 )}
 
-                <ListItem>{movieData.genres.map((genre) => genre.name).join(", ")}</ListItem>
+                {movieData.genres.length > 0 && (
+                  <ListItem>{movieData.genres.map((genre) => genre.name).join(", ")}</ListItem>
+                )}
 
-                <ListItem>{movieData.duration}</ListItem>
+                {movieData.duration !== "" && <ListItem>{movieData.duration}</ListItem>}
               </ul>
 
               <div className="my-8 flex w-60 items-center justify-start gap-1">
