@@ -5,10 +5,10 @@ A server-rendered React app for browsing TMDB movies. You can filter popular mov
 ## Stack
 
 - TanStack Start (SSR) with TanStack Router (file-based routes) and TanStack Query 5, on React 19 and Vite 8
-- TypeScript 7 (strict). `tsc` is TS 7 (installed as `@typescript/native`); the `typescript` package is aliased to TS 6 only because some build tools still need the TS programmatic API, which TS 7 lacks.
+- TypeScript 7 (strict). `tsc` is TS 7 (installed as `@typescript/native`); the `typescript` package is aliased to TS 6 only because some build tools still need the TS programmatic API, which TS 7 lacks. That alias (`@typescript/typescript6`) loads the TS 6 compiler from `@typescript/old`, pinned exactly in `devDependencies`; bump both together.
 - Zod validates every API response and every server function input
 - Tailwind CSS 4 is the only styling; there are no CSS modules or CSS-in-JS. Config is CSS-first in `src/index.css` (no `tailwind.config`); the default spacing scale covers sizes like `w-39`. oxfmt sorts class names.
-- SVGs are imported as components through `vite-plugin-svgr`: `import Icon from "@/assets/icons/x.svg?react"`
+- SVGs are imported as components through `vite-plugin-svgr` (`import Icon from "@/assets/icons/x.svg?react"`), or as URLs for `<img src>` with a plain import (`import logo from "@/assets/icons/tmdb.svg"`)
 - Package manager: **bun** (`bun.lock`). Don't use npm or yarn. Keep `BUN_VERSION` in `netlify.toml` at or above the Bun that wrote `bun.lock`: an older Bun can't read it, silently re-resolves dependencies and breaks the TypeScript alias.
 
 ## Commands
