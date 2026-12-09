@@ -1,15 +1,11 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import type { z } from "zod";
 import DefaultImage from "@/assets/icons/default.svg?react";
 import { CircularProgress } from "@/components/circular-progress";
 import { ErrorScreen } from "@/components/error-screen";
 import { MovieCard } from "@/components/movie-card";
 import { Spinner } from "@/components/spinner";
-import type { creditsSchema } from "@/services/movies-services";
 import { getMovieById } from "@/services/movies-services";
-import { selectFeaturedCrew } from "@/utils/featured-crew";
-import { getReleaseInfo } from "@/utils/release-info";
 
 type CrewInfoProps = {
   name: string;
@@ -69,62 +65,10 @@ function ActorProfile(props: ActorProfileProps) {
   );
 }
 
-type Movie = {
-  id: number;
-  genres: Array<{
-    id: number;
-    name: string;
-  }>;
-  title: string;
-  overview: string;
-  posterPath: string | null;
-  recommendations: Array<{
-    id: number;
-    title: string;
-    poster_path: string | null;
-    release_date: string;
-  }>;
-  credits: z.infer<typeof creditsSchema>;
-  trailer?: {
-    key: string;
-  };
-  ageRestriction: string;
-  releaseDate: string;
-  country: string;
-  duration: string;
-  userRating: number;
-};
-
 function movieQueryOptions(movieId: string) {
   return queryOptions({
     queryKey: ["movie", movieId],
-    queryFn: async (): Promise<Movie> => {
-      const movie = await getMovieById({ data: movieId });
-
-      const releaseInfo = getReleaseInfo(movie);
-
-      const releaseDate = new Date(releaseInfo.release_date).toLocaleDateString("pt-BR", {
-        timeZone: "UTC",
-      });
-
-      const duration = Math.floor(movie.runtime / 60) + "h " + (movie.runtime % 60) + "m";
-
-      return {
-        id: movie.id,
-        genres: movie.genres,
-        title: movie.title,
-        overview: movie.overview,
-        posterPath: movie.poster_path,
-        recommendations: movie.recommendations.results.slice(0, 6),
-        credits: movie.credits,
-        trailer: movie.videos.results.find((item) => item.type === "Trailer"),
-        ageRestriction: releaseInfo.certification,
-        country: releaseInfo.country,
-        releaseDate,
-        duration,
-        userRating: Math.round(movie.vote_average * 10),
-      };
-    },
+    queryFn: () => getMovieById({ data: movieId }),
     staleTime: 1000 * 60 * 60 * 24,
   });
 }
@@ -151,8 +95,6 @@ function MovieDetails() {
   const { movieId } = Route.useParams();
   const { data: movieData } = useSuspenseQuery(movieQueryOptions(movieId));
 
-  const topCast = movieData.credits.cast.slice(0, 16);
-  const featuredCrew = selectFeaturedCrew(movieData.credits.crew);
   const hasRecommendations = movieData.recommendations.length > 0;
 
   return (
@@ -201,9 +143,9 @@ function MovieDetails() {
                 <p className="text-base">{movieData.overview}</p>
               </div>
 
-              {featuredCrew.length > 0 && (
+              {movieData.crew.length > 0 && (
                 <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-6">
-                  {featuredCrew.map((crewMember) => (
+                  {movieData.crew.map((crewMember) => (
                     <CrewInfo key={crewMember.id} name={crewMember.name} role={crewMember.roles} />
                   ))}
                 </div>
@@ -218,7 +160,7 @@ function MovieDetails() {
           <h2 className="mb-4 text-2xl font-bold sm:mb-6">Elenco</h2>
 
           <div className="overflow-x-auto whitespace-nowrap">
-            {topCast.map((actor) => (
+            {movieData.cast.map((actor) => (
               <ActorProfile
                 key={actor.id}
                 name={actor.name}
@@ -229,13 +171,13 @@ function MovieDetails() {
           </div>
         </section>
 
-        {!!movieData.trailer && (
+        {!!movieData.trailerKey && (
           <section className="mt-12 sm:mt-16">
             <h2 className="mb-4 text-2xl font-bold sm:mb-6">Trailer</h2>
 
             <div className="mt-4 aspect-video max-w-5xl">
               <iframe
-                src={`https://www.youtube.com/embed/${movieData.trailer.key}`}
+                src={`https://www.youtube.com/embed/${movieData.trailerKey}`}
                 title="YouTube video player"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 className="h-full w-full"

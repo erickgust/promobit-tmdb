@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { get } from "@/utils/http";
+import { toMovieDetails } from "@/utils/movie-details";
 
 export const discoverScheme = z.object({
   page: z.number(),
@@ -105,11 +106,11 @@ export const listMovies = createServerFn({ method: "GET" })
 
 export const getMovieById = createServerFn({ method: "GET" })
   .validator(z.string().regex(/^\d+$/))
-  .handler(({ data: id }) => {
+  .handler(async ({ data: id }) => {
     const query = {
       append_to_response: "recommendations,release_dates,credits,videos",
       language: "pt-BR",
     };
 
-    return get(movieReqSchema, `movie/${id}`, query);
+    return toMovieDetails(await get(movieReqSchema, `movie/${id}`, query));
   });

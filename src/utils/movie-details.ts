@@ -1,0 +1,53 @@
+import type { FeaturedCrewMember } from "./featured-crew";
+import { selectFeaturedCrew } from "./featured-crew";
+import type { MovieReq } from "./release-info";
+import { getReleaseInfo } from "./release-info";
+
+export type MovieDetails = {
+  id: number;
+  title: string;
+  overview: string;
+  posterPath: string | null;
+  genres: Array<{ id: number; name: string }>;
+  cast: Array<{ id: number; name: string; character: string; profile_path: string | null }>;
+  crew: Array<FeaturedCrewMember>;
+  recommendations: Array<{
+    id: number;
+    title: string;
+    poster_path: string | null;
+    release_date: string;
+  }>;
+  trailerKey: string | null;
+  ageRestriction: string;
+  releaseDate: string;
+  country: string;
+  duration: string;
+  userRating: number;
+};
+
+export function toMovieDetails(movie: MovieReq): MovieDetails {
+  const releaseInfo = getReleaseInfo(movie);
+
+  const releaseDate = new Date(releaseInfo.release_date).toLocaleDateString("pt-BR", {
+    timeZone: "UTC",
+  });
+
+  const duration = Math.floor(movie.runtime / 60) + "h " + (movie.runtime % 60) + "m";
+
+  return {
+    id: movie.id,
+    genres: movie.genres,
+    title: movie.title,
+    overview: movie.overview,
+    posterPath: movie.poster_path,
+    cast: movie.credits.cast.slice(0, 16),
+    crew: selectFeaturedCrew(movie.credits.crew),
+    recommendations: movie.recommendations.results.slice(0, 6),
+    trailerKey: movie.videos.results.find((item) => item.type === "Trailer")?.key ?? null,
+    ageRestriction: releaseInfo.certification,
+    country: releaseInfo.country,
+    releaseDate,
+    duration,
+    userRating: Math.round(movie.vote_average * 10),
+  };
+}

@@ -59,6 +59,7 @@ src/
   components/           presentational components; error-screen.tsx is the shared error page
   services/             Zod schemas + TMDB calls as server functions (createServerFn)
   utils/http.ts         get(schema, path, query): server-only fetch + Bearer auth + zod parse
+  utils/movie-details.ts toMovieDetails(): the movie page's data, built on the server
   utils/*.ts            pure helpers, each with a *.test.ts beside it
   assets/icons/         SVGs
 .github/workflows/ci.yml  GitHub Actions: checks, unit tests, build, end-to-end tests (see CI)
@@ -73,7 +74,7 @@ playwright.config.ts    playwright config (chromium; builds and previews locally
 
 - **New TMDB endpoint:** in `src/services/*-services.ts`, define a Zod response schema and export a `createServerFn({ method: "GET" })` whose handler calls `get(schema, path, query)`. Validate any input with `.validator(zodSchema)`; callers pass it as `fn({ data })`. Pass `language: "pt-BR"` in the query, as the existing calls do. Derive types with `z.infer`; don't hand-write response types.
 - **Server-only code:** `src/utils/http.ts` imports `@tanstack/react-start/server-only`, so importing it from client code fails the build. Call TMDB only through server functions, and add that import to any new module that must never reach the browser.
-- **Data for a route:** define a `queryOptions(...)` helper in the route file with a `queryKey` that includes every variable the `queryFn` uses (oxlint enforces this) and an explicit `staleTime`. Prefetch it in the route's `loader` with `context.queryClient.ensureQueryData(...)` and read it in the component with `useSuspenseQuery`, so the page is rendered on the server. Use `useQuery` only for data that changes with client state (like the genre filter).
+- **Data for a route:** define a `queryOptions(...)` helper in the route file with a `queryKey` that includes every variable the `queryFn` uses (oxlint enforces this) and an explicit `staleTime`. Prefetch it in the route's `loader` with `context.queryClient.ensureQueryData(...)` and read it in the component with `useSuspenseQuery`, so the page is rendered on the server. Use `useQuery` only for data that changes with client state (like the genre filter). When a page needs only part of a TMDB response, shape it inside the server function with a pure `toX` function in `src/utils/` (see `toMovieDetails`), so only the page's data reaches the browser and the HTML.
 - **Page title and meta:** set them in the route's `head()`; `loaderData` is available there but is `undefined` when the loader fails, so return `{}` then and let the root's default title apply.
 - **Errors and loading:** use the route's `errorComponent` / `pendingComponent`. `ErrorScreen` is the shared error page. The router waits 1s before showing a `pendingComponent` unless the route sets `pendingMs` (the movie page uses `pendingMs: 0`).
 - **Images:** build URLs from `https://image.tmdb.org/t/p/<size><path>`. `poster_path` and `profile_path` can be null, so handle that case with the `default.svg` placeholder (see `ActorProfile` and the poster in `routes/$movieId.tsx`).
