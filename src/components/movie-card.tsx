@@ -1,13 +1,26 @@
 import { Link } from "@tanstack/react-router";
-import dayjs from "dayjs";
-import "dayjs/locale/pt-br";
 
 import DefaultImage from "@/assets/icons/default.svg?react";
 
-function formatDate(date: string) {
-  const formattedDate = dayjs(date).locale("pt-br").format("DD MMM YYYY");
+const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
-  return formattedDate;
+function formatDate(date: string) {
+  const parsed = new Date(date);
+
+  if (Number.isNaN(parsed.getTime())) {
+    return "";
+  }
+
+  const parts = Object.fromEntries(
+    dateFormatter.formatToParts(parsed).map((part) => [part.type, part.value]),
+  );
+
+  return `${parts.day} ${parts.month.replace(".", "")} ${parts.year}`;
 }
 
 type MovieCardProps = {
