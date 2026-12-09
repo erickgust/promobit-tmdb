@@ -197,3 +197,28 @@ test("data the browser fetches later is cacheable on the cdn", async ({ page }) 
     "public, durable, max-age=86400, stale-while-revalidate=86400",
   );
 });
+
+test("roboto is served by the site, not google fonts", async ({ page }) => {
+  const googleFontRequests: Array<string> = [];
+  page.on("request", (request) => {
+    const { hostname } = new URL(request.url());
+    if (hostname === "fonts.googleapis.com" || hostname === "fonts.gstatic.com") {
+      googleFontRequests.push(request.url());
+    }
+  });
+
+  await page.goto("/");
+  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+
+  const loadedRoboto = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].flatMap((font) =>
+      font.family.replaceAll(/["']/g, "") === "Roboto" && font.status === "loaded"
+        ? [font.weight]
+        : [],
+    );
+  });
+
+  expect(loadedRoboto).toEqual(expect.arrayContaining(["400", "700"]));
+  expect(googleFontRequests).toEqual([]);
+});
