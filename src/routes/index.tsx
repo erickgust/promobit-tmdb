@@ -12,6 +12,7 @@ import { MovieCard } from "@/components/movie-card";
 import { Spinner } from "@/components/spinner";
 import { listGenres } from "@/services/genres-services";
 import { listMovies } from "@/services/movies-services";
+import { cdnCacheHeaders } from "@/utils/cdn-cache";
 import { homeSearchSchema } from "@/utils/genre-search";
 import { toggleGenre } from "@/utils/toggle-genre";
 
@@ -40,6 +41,7 @@ export const Route = createFileRoute("/")({
       queryClient.ensureQueryData(genresQueryOptions()),
       queryClient.ensureQueryData(moviesQueryOptions(deps.genres)),
     ]),
+  headers: ({ loaderData }) => (loaderData ? cdnCacheHeaders(60 * 60) : undefined),
   component: Home,
   errorComponent: MoviesError,
 });

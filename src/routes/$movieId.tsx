@@ -6,6 +6,7 @@ import { ErrorScreen } from "@/components/error-screen";
 import { MovieCard } from "@/components/movie-card";
 import { Spinner } from "@/components/spinner";
 import { getMovieById, movieIdSchema } from "@/services/movies-services";
+import { cdnCacheHeaders } from "@/utils/cdn-cache";
 
 type CrewInfoProps = {
   name: string;
@@ -82,6 +83,7 @@ export const Route = createFileRoute("/$movieId")({
     return queryClient.ensureQueryData(movieQueryOptions(params.movieId));
   },
   head: ({ loaderData }) => (loaderData ? { meta: [{ title: `${loaderData.title} - TMDB` }] } : {}),
+  headers: ({ loaderData }) => (loaderData ? cdnCacheHeaders(60 * 60 * 24) : undefined),
   component: MovieDetails,
   pendingComponent: MovieDetailsPending,
   pendingMs: 0,

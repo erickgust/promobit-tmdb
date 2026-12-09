@@ -53,3 +53,20 @@ test("an unknown nested route shows the error screen", async ({ page }) => {
 
   await expect(page.getByText("Ocorreu um erro!")).toBeVisible();
 });
+
+test("successful pages are cacheable on the cdn and failures are not", async ({ request }) => {
+  test.skip(
+    !!process.env.BASE_URL,
+    "a deployed CDN may not pass its own cache header through to clients",
+  );
+
+  const movie = await request.get("/550");
+  expect(movie.headers()["netlify-cdn-cache-control"]).toContain("max-age=86400");
+
+  const home = await request.get("/");
+  expect(home.headers()["netlify-cdn-cache-control"]).toContain("max-age=3600");
+
+  const missing = await request.get("/abc");
+  expect(missing.status()).toBe(404);
+  expect(missing.headers()["netlify-cdn-cache-control"]).toBeUndefined();
+});
